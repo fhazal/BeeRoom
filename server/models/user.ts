@@ -36,6 +36,8 @@ class User {
 		return {
 			nick: this.nick,
 			modes: this.modes,
+			// BeeRoom: the people list shows who is away
+			away: this.away,
 			lastMessage: this.lastMessage,
 		};
 	}

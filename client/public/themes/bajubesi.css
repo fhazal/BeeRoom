@@ -141,7 +141,8 @@ button { font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
 #sidebar .badge.highlight,
 #form #submit,
 #connect .btn,
-#sign-in .btn { color: var(--bee-on-honey); }
+#sign-in .btn,
+.bee-card-btn.primary { color: var(--bee-on-honey); }
 
 .btn:hover,
 .btn:focus,

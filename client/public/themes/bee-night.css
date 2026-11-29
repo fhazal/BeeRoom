@@ -405,50 +405,361 @@ a,
 .user.color-24,
 .user.color-32 { color: var(--bee-n8); }
 
-/* ---------- People list ---------- */
+/* ---------- People list ----------
+   ChatUserList.vue adds .bee-people and draws BeeUserRow / BeeProfileCard only while a
+   Bee theme is active: rank groups A-Z, hex avatars with a here/away dot, "+ N more" for
+   big rooms, and a profile card next to the list. Colours are tokens (Hive Glass later). */
+:root {
+	--bee-people-width: 268px;
+	--bee-rank-owner: #ff6b6b;
+	--bee-rank-admin: var(--bee-honey-text);
+	--bee-rank-op: var(--bee-honey-text);
+	--bee-rank-halfop: #4fd1c5;
+	--bee-rank-voice: #6ee07a;
+	--bee-here: #3ccf7a;
+	--bee-away: #e0a400;
+	--bee-chip-bg: #7f7f7f2e;
+	--bee-card-bg: var(--bee-side);
+	--bee-card-banner: linear-gradient(120deg, #f5b800, #c98a00);
+	--bee-card-shadow: 0 18px 50px #00000073;
+	--bee-drawer-shadow: -20px 0 50px #00000080;
+}
+
 #chat .userlist {
 	background: var(--bee-side);
 	border-left: 1px solid var(--bee-line);
-	width: 220px;
+	width: var(--bee-people-width);
 }
 
+/* the profile card is placed against the list */
+@media (min-width: 769px) {
+	#chat .userlist.bee-people { position: relative; }
+}
+
+#chat .bee-people-head {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 14px 8px;
+}
+
+#chat .bee-people-head b {
+	color: var(--bee-text);
+	font: 700 15px "Space Grotesk", Inter, sans-serif;
+}
+
+#chat .bee-people-head small {
+	color: var(--bee-dim);
+	font-size: 12px;
+}
+
+/* search: rounded field with a search icon */
 #chat .userlist .count {
-	background: var(--bee-side);
-	border-bottom: 1px solid var(--bee-line);
-	height: 52px;
+	background: transparent;
+	height: auto;
+	margin: 0 12px 6px;
+}
+
+#chat .userlist .count::before {
+	right: auto;
+	left: 11px;
+	width: 15px;
+	height: 15px;
+	margin-top: -7px;
+	pointer-events: none;
 }
 
 #chat .userlist .count input {
-	background: var(--bee-panel);
+	height: 34px;
+	padding: 0 10px 0 33px;
+	background: var(--bee-panel2);
 	border: 1px solid var(--bee-line);
-	border-radius: 0;
+	border-radius: 10px;
 	color: var(--bee-text);
-	font-size: 13px;
+	font-size: 12.5px;
 }
 
 #chat .userlist .count input::placeholder {
 	color: var(--bee-dim);
-	font: 600 11px "JetBrains Mono", monospace;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
+	opacity: 1;
 }
-#chat .userlist .names { padding: 6px 0; }
 
-#chat .user-mode::before {
+#chat .userlist .names { padding: 0 0 10px; }
+
+#chat .bee-people-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 16px 4px;
 	color: var(--bee-dim);
-	border-bottom-color: var(--bee-line) !important;
-	font: 600 10px "JetBrains Mono", monospace;
+	font: 600 11px Inter, sans-serif;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
 
-#chat .userlist .user {
-	padding: 4px 16px;
-	font-weight: 500;
+.bee-rk { font: 700 13px "JetBrains Mono", monospace; }
+#chat .bee-people-label .bee-rk { font-size: 12px; }
+.bee-rk-owner { color: var(--bee-rank-owner); }
+.bee-rk-admin { color: var(--bee-rank-admin); }
+.bee-rk-op { color: var(--bee-rank-op); }
+.bee-rk-halfop { color: var(--bee-rank-halfop); }
+.bee-rk-voice { color: var(--bee-rank-voice); }
+
+#chat .bee-person {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin: 0 6px;
+	padding: 5px 12px;
+	border-radius: 10px;
+	color: var(--bee-text);
+	cursor: pointer;
 }
 
-#chat .userlist .user.active,
-#chat .userlist .user:hover { background: var(--bee-tint); }
+#chat .bee-person:hover { background: var(--bee-hover); }
+
+/* keyboard-picked or card open: tint + yellow left bar */
+#chat .bee-person.active,
+#chat .bee-person.open { background: var(--bee-tint); }
+
+#chat .bee-person.active::before,
+#chat .bee-person.open::before {
+	content: "";
+	position: absolute;
+	top: 7px;
+	bottom: 7px;
+	left: 0;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--bee-yellow);
+}
+
+#chat .bee-person.away { opacity: 0.45; }
+
+.bee-avatar {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+}
+
+.bee-dot {
+	position: absolute;
+	right: -2px;
+	bottom: 0;
+	width: 10px;
+	height: 10px;
+	border: 2px solid var(--bee-side);
+	border-radius: 50%;
+	background: var(--bee-here);
+}
+
+.bee-dot.away { background: var(--bee-away); }
+
+#chat .bee-person-name {
+	flex: 1;
+	min-width: 0;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+#chat .bee-person-nick,
+#chat .bee-person-name small {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#chat .bee-person-name small {
+	color: var(--bee-dim);
+	font-size: 11.5px;
+	font-weight: 400;
+}
+
+.bee-flag {
+	flex: none;
+	padding: 1px 5px;
+	border-radius: 5px;
+	background: var(--bee-chip-bg);
+	color: var(--bee-dim);
+	font: 700 9.5px Inter, sans-serif;
+	letter-spacing: 0.04em;
+}
+
+#chat .bee-oper {
+	--ico: var(--i-shield);
+
+	flex: none;
+	color: var(--bee-honey-text);
+}
+
+#chat .bee-oper .bee-ico {
+	width: 15px;
+	height: 15px;
+}
+
+#chat .bee-people-more {
+	display: block;
+	width: 100%;
+	padding: 6px 18px;
+	border: 0;
+	background: none;
+	color: var(--bee-dim);
+	font: inherit;
+	font-size: 12.5px;
+	text-align: left;
+	cursor: pointer;
+}
+
+#chat .bee-people-more:hover { color: var(--bee-text); }
+
+/* ---------- People list: profile card (BeeProfileCard.vue) ---------- */
+.bee-card {
+	position: absolute;
+	right: calc(100% + 12px);
+	z-index: 10;
+	width: 300px;
+	overflow: hidden;
+	border: 1px solid var(--bee-line);
+	border-radius: 18px;
+	background: var(--bee-card-bg);
+	box-shadow: var(--bee-card-shadow);
+	color: var(--bee-text);
+	cursor: default;
+}
+
+.bee-card-banner {
+	position: relative;
+	height: 64px;
+	background: var(--bee-card-banner);
+}
+
+.bee-card-banner::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(60deg, transparent 0 22px, #00000014 22px 24px);
+}
+
+.bee-card-body { padding: 0 16px 14px; }
+
+.bee-card-av {
+	z-index: 2;
+	margin-top: -30px;
+}
+
+.bee-card-av .bee-hex {
+	width: 60px;
+	height: 66px;
+	font-size: 24px;
+}
+
+.bee-card-av .bee-dot { border-color: var(--bee-card-bg); }
+
+.bee-card-nick {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0 0;
+	color: var(--bee-text);
+	font: 700 19px "Space Grotesk", Inter, sans-serif;
+}
+
+.bee-card-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bee-card-nick .bee-rk { font-size: 14px; }
+
+.bee-card-acc {
+	min-height: 17px;
+	color: var(--bee-dim);
+	font-size: 12.5px;
+}
+
+/* .bee-card-acc raises it over the generic .bee-ico rule further down. */
+.bee-card-acc .bee-card-check {
+	--ico: var(--i-check);
+
+	display: inline-block;
+	width: 13px;
+	height: 13px;
+	margin-right: 4px;
+	vertical-align: -2px;
+	color: var(--bee-here);
+}
+
+.bee-card-facts {
+	display: grid;
+	grid-template-columns: 72px 1fr;
+	gap: 4px 8px;
+	margin: 10px 0;
+	font-size: 12.5px;
+}
+
+.bee-card-facts dt { color: var(--bee-dim); }
+
+.bee-card-facts dd {
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+	font: 12px "JetBrains Mono", monospace;
+}
+
+.bee-card-btns {
+	display: flex;
+	gap: 6px;
+}
+
+.bee-card-acc + .bee-card-btns { margin-top: 10px; }
+
+.bee-card-btn {
+	display: inline-flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	padding: 7px 0;
+	border: 1px solid var(--bee-line);
+	border-radius: 10px;
+	background: transparent;
+	color: var(--bee-text);
+	font: 600 12.5px Inter, sans-serif;
+	cursor: pointer;
+}
+
+.bee-card-btn:not(.primary):hover { background: var(--bee-hover); }
+
+.bee-card-btn.primary {
+	border-color: transparent;
+	background: var(--bee-yellow);
+	color: #000;
+}
+
+.bee-card-more { --ico: var(--i-dots); }
+
+/* ---------- People list: phone drawer (opened by the header toggle) ---------- */
+@media (max-width: 768px) {
+	#chat .userlist.bee-people {
+		width: min(300px, 85vw);
+		transform: translateX(100%);
+	}
+
+	#viewport.userlist-open #chat .userlist.bee-people {
+		transform: translateX(0);
+		box-shadow: var(--bee-drawer-shadow);
+	}
+
+	#chat .bee-people .bee-card {
+		right: 8px;
+		left: 8px;
+		width: auto;
+	}
+}
 
 /* ---------- Composer ---------- */
 #form {
@@ -705,6 +1016,7 @@ code,
 	--i-circle-alert: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 8v4M12 16h.01'/></svg>");
 	--i-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>");
 	--i-dots: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='5' r='1'/><circle cx='12' cy='12' r='1'/><circle cx='12' cy='19' r='1'/></svg>");
+	--i-shield: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/><path d='m9 12 2 2 4-4'/></svg>");
 }
 
 .context-menu-join::before,
@@ -1248,32 +1560,6 @@ code,
 	color: var(--bee-dim);
 	font-size: 12px;
 }
-
-/* ---------- Hive Talk: people list grouped by rank, hex avatars ---------- */
-#chat .userlist .user-mode { margin-bottom: 6px; }
-#chat .userlist .user-mode::before { padding: 8px 16px 4px; }
-#chat .userlist .user-mode.owner::before { content: "Owners \00B7  " attr(data-count); }
-#chat .userlist .user-mode.admin::before { content: "Admins \00B7  " attr(data-count); }
-#chat .userlist .user-mode.op::before { content: "Operators \00B7  " attr(data-count); }
-#chat .userlist .user-mode.half-op::before { content: "Half-ops \00B7  " attr(data-count); }
-#chat .userlist .user-mode.voice::before { content: "Voice \00B7  " attr(data-count); }
-#chat .userlist .user-mode.normal::before { content: "People \00B7  " attr(data-count); }
-
-#chat .userlist .names .user {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 3px 16px;
-}
-
-#chat .userlist .names .user .bee-hex {
-	width: 20px;
-	height: 22px;
-	font-size: 10px;
-}
-
-/* keyboard-picked person: yellow left bar, straight corners */
-#chat .userlist .user.active { box-shadow: inset 3px 0 0 var(--bee-yellow); }
 
 /* ---------- Hive Talk: reply and react (Bee only) ----------
    Message.vue renders .bee-acts, .bee-quote and .bee-reactions only on .bee-talk lines,

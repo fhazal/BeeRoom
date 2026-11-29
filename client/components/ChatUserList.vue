@@ -1,16 +1,21 @@
 <template>
 	<aside
 		ref="userlist"
-		class="userlist"
+		:class="['userlist', {'bee-people': isBee}]"
 		:aria-label="'User list for ' + channel.name"
 		@mouseleave="removeHoverUser"
 	>
+		<div v-if="isBee" class="bee-people-head">
+			<b>People</b><small>{{ channel.users.length }} · {{ beeHere }} here</small>
+		</div>
 		<div class="count">
 			<input
 				ref="input"
 				:value="userSearchInput"
 				:placeholder="
-					channel.users.length + ' user' + (channel.users.length === 1 ? '' : 's')
+					isBee
+						? 'Find someone'
+						: channel.users.length + ' user' + (channel.users.length === 1 ? '' : 's')
 				"
 				type="search"
 				class="search"
@@ -24,31 +29,52 @@
 				@keydown.enter="selectUser"
 			/>
 		</div>
-		<div class="names">
-			<div
-				v-for="(users, mode) in groupedUsers"
-				:key="mode"
-				:class="['user-mode', getModeClass(String(mode))]"
-				:data-count="users.length"
-			>
-				<template v-if="userSearchInput.length > 0">
-					<!-- eslint-disable vue/no-v-text-v-html-on-component -->
-					<template v-if="isBee">
-						<Username
-							v-for="user in users"
-							:key="user.original.nick + '-search'"
-							:on-hover="hoverUser"
-							:active="user.original === activeUser"
-							:user="user.original"
-							><span
-								class="bee-hex"
-								aria-hidden="true"
-								:style="{background: hexOf(user.original.nick)}"
-								>{{ initialOf(user.original.nick) }}</span
-							><span v-html="user.string"
-						/></Username>
-					</template>
-					<template v-else>
+		<div ref="names" class="names">
+			<template v-if="isBee">
+				<!-- Bee people list: rank groups A-Z, capped for big rooms -->
+				<div
+					v-for="group in beeShown"
+					:key="group.key"
+					:class="['bee-people-group', 'bee-rank-' + group.key]"
+				>
+					<div class="bee-people-label">
+						<span v-if="group.symbol" :class="['bee-rk', 'bee-rk-' + group.key]">{{
+							group.symbol
+						}}</span
+						>{{ group.label }} · {{ group.count }}
+					</div>
+					<BeeUserRow
+						v-for="item in group.rows"
+						:key="item.user.nick"
+						:user="item.user"
+						:highlight="item.html"
+						:network="beeNetwork ? beeNetwork.uuid : ''"
+						:self="!!beeNetwork && item.user.nick === beeNetwork.nick"
+						:active="item.user === activeUser"
+						:open="item.user.nick === beeCardNick"
+						@pick="beePick"
+						@hover="hoverUser"
+					/>
+				</div>
+				<button
+					v-if="beeHidden > 0"
+					ref="beeMore"
+					type="button"
+					class="bee-people-more"
+					@click="beeShowMore"
+				>
+					+ {{ beeHidden }} more
+				</button>
+			</template>
+			<template v-else>
+				<div
+					v-for="(users, mode) in groupedUsers"
+					:key="mode"
+					:class="['user-mode', getModeClass(String(mode))]"
+					:data-count="users.length"
+				>
+					<template v-if="userSearchInput.length > 0">
+						<!-- eslint-disable vue/no-v-text-v-html-on-component -->
 						<Username
 							v-for="user in users"
 							:key="user.original.nick + '-search'"
@@ -57,47 +83,54 @@
 							:user="user.original"
 							v-html="user.string"
 						/>
+						<!-- eslint-enable -->
 					</template>
-					<!-- eslint-enable -->
-				</template>
-				<template v-else-if="isBee">
-					<!-- Hive Talk: hex avatar, no mode symbol (the heading names the rank) -->
-					<Username
-						v-for="user in users"
-						:key="user.nick"
-						:on-hover="hoverUser"
-						:active="user === activeUser"
-						:user="user"
-						><span
-							class="bee-hex"
-							aria-hidden="true"
-							:style="{background: hexOf(user.nick)}"
-							>{{ initialOf(user.nick) }}</span
-						>{{ user.nick }}</Username
-					>
-				</template>
-				<template v-else>
-					<Username
-						v-for="user in users"
-						:key="user.nick"
-						:on-hover="hoverUser"
-						:active="user === activeUser"
-						:user="user"
-					/>
-				</template>
-			</div>
+					<template v-else>
+						<Username
+							v-for="user in users"
+							:key="user.nick"
+							:on-hover="hoverUser"
+							:active="user === activeUser"
+							:user="user"
+						/>
+					</template>
+				</div>
+			</template>
 		</div>
+		<BeeProfileCard
+			v-if="isBee && beeCardUser && beeNetwork"
+			:user="beeCardUser"
+			:channel="channel"
+			:network="beeNetwork"
+			:anchor="beeCardTop"
+			@close="beeCloseCard"
+		/>
 	</aside>
 </template>
 
 <script lang="ts">
 import {fuzzyFilterNicks, toSafeHighlight} from "../js/helpers/userSearchHighlight";
-import {computed, defineComponent, nextTick, PropType, ref} from "vue";
+import {
+	computed,
+	defineComponent,
+	nextTick,
+	onBeforeUnmount,
+	onMounted,
+	PropType,
+	ref,
+	watch,
+} from "vue";
 import type {UserInMessage} from "../../shared/types/msg";
 import type {ClientChan, ClientUser} from "../js/types";
 import Username from "./Username.vue";
+import BeeUserRow from "./BeeUserRow.vue";
+import BeeProfileCard from "./BeeProfileCard.vue";
 import {useStore} from "../js/store";
-import {beeHexBackground, beeInitial, useBeeTheme} from "../js/helpers/beeTheme";
+import {beeGroupPeople, useBeeTheme} from "../js/helpers/beeTheme";
+
+// Bee people list: rows drawn at first, and how many more each "+ N more" adds
+const BEE_PEOPLE_CAP = 150;
+const BEE_PEOPLE_STEP = 200;
 
 const modes = {
 	"~": "owner",
@@ -113,6 +146,8 @@ export default defineComponent({
 	name: "ChatUserList",
 	components: {
 		Username,
+		BeeUserRow,
+		BeeProfileCard,
 	},
 	props: {
 		channel: {type: Object as PropType<ClientChan>, required: true},
@@ -120,8 +155,6 @@ export default defineComponent({
 	setup(props) {
 		const store = useStore();
 		const isBee = useBeeTheme();
-		const hexOf = (nick: string) => beeHexBackground(nick, store.state.settings.coloredNicks);
-		const initialOf = beeInitial;
 		const userSearchInput = ref("");
 		const activeUser = ref<UserInMessage | null>();
 		const userlist = ref<HTMLDivElement>();
@@ -167,6 +200,136 @@ export default defineComponent({
 					string: string;
 				})[];
 			};
+		});
+
+		// ---------- Bee people list ----------
+		const names = ref<HTMLDivElement>();
+		const beeMore = ref<HTMLButtonElement>();
+		const beeLimit = ref(BEE_PEOPLE_CAP);
+		const beeCardNick = ref<string | null>(null);
+		const beeCardTop = ref(0);
+		let beeObserver: IntersectionObserver | undefined;
+
+		const beeNetwork = computed(() => store.getters.findChannel(props.channel.id)?.network);
+		const beeHere = computed(() => props.channel.users.filter((user) => !user.away).length);
+
+		const beeGroups = computed(() => {
+			const items =
+				userSearchInput.value && filteredUsers.value
+					? filteredUsers.value.map((result) => ({
+							user: result.original,
+							html: toSafeHighlight(result.string),
+					  }))
+					: props.channel.users.map((user) => ({user, html: ""}));
+
+			return beeGroupPeople(items, (item) => item.user);
+		});
+
+		// Everyone in list order (for the arrow keys), and the groups cut at the cap
+		const beeOrder = computed(() =>
+			beeGroups.value.flatMap((group) => group.users.map((item) => item.user))
+		);
+
+		const beeShown = computed(() => {
+			let left = beeLimit.value;
+
+			return beeGroups.value.flatMap((group) => {
+				if (left <= 0) {
+					return [];
+				}
+
+				const rows = group.users.slice(0, left);
+				left -= group.users.length;
+				return [{...group, count: group.users.length, rows}];
+			});
+		});
+
+		const beeHidden = computed(() => Math.max(0, beeOrder.value.length - beeLimit.value));
+
+		const beeShowMore = () => {
+			beeLimit.value += BEE_PEOPLE_STEP;
+		};
+
+		const beeCardUser = computed(() =>
+			beeCardNick.value
+				? props.channel.users.find((user) => user.nick === beeCardNick.value)
+				: undefined
+		);
+
+		const beeCloseCard = () => {
+			beeCardNick.value = null;
+		};
+
+		// Click on a row: open its profile card next to the list (click again to close)
+		const beePick = (user: ClientUser, event: MouseEvent) => {
+			if (beeCardNick.value === user.nick) {
+				beeCloseCard();
+				return;
+			}
+
+			const row = event.currentTarget as HTMLElement | null;
+			const aside = userlist.value;
+
+			beeCardTop.value =
+				row && aside
+					? Math.round(
+							row.getBoundingClientRect().top - aside.getBoundingClientRect().top
+					  )
+					: 0;
+			beeCardNick.value = user.nick;
+		};
+
+		// The card closes when its person leaves, and everything resets per room
+		watch(beeCardUser, (user) => {
+			if (!user && beeCardNick.value) {
+				beeCloseCard();
+			}
+		});
+
+		watch(
+			() => props.channel.id,
+			() => {
+				beeLimit.value = BEE_PEOPLE_CAP;
+				beeCloseCard();
+			}
+		);
+
+		watch(userSearchInput, () => {
+			beeLimit.value = BEE_PEOPLE_CAP;
+		});
+
+		// "+ N more" also opens by itself when scrolled into view
+		watch(beeMore, (el, old) => {
+			if (old) {
+				beeObserver?.unobserve(old);
+			}
+
+			if (el) {
+				beeObserver?.observe(el);
+			}
+		});
+
+		onMounted(() => {
+			if (typeof IntersectionObserver === "undefined") {
+				return;
+			}
+
+			beeObserver = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) {
+						beeShowMore();
+					}
+				},
+				{root: names.value || null, rootMargin: "0px 0px 120px 0px"}
+			);
+
+			if (beeMore.value) {
+				beeObserver.observe(beeMore.value);
+			}
+		});
+
+		onBeforeUnmount(() => {
+			beeObserver?.disconnect();
 		});
 
 		const setUserSearchInput = (e: Event) => {
@@ -226,7 +389,10 @@ export default defineComponent({
 			let users = props.channel.users;
 
 			// Only using filteredUsers when we have to avoids filtering when it's not needed
-			if (userSearchInput.value && filteredUsers.value) {
+			if (isBee.value) {
+				// Bee list: walk the rank groups in the order they are drawn
+				users = beeOrder.value;
+			} else if (userSearchInput.value && filteredUsers.value) {
 				users = filteredUsers.value.map((result) => result.original);
 			}
 
@@ -236,9 +402,20 @@ export default defineComponent({
 				return;
 			}
 
+			// Draw more Bee rows when the arrow keys walk past the cap
+			const reveal = () => {
+				const index = isBee.value ? users.indexOf(activeUser.value as ClientUser) : -1;
+
+				if (index >= beeLimit.value) {
+					beeLimit.value = index + BEE_PEOPLE_STEP;
+				}
+
+				scrollToActiveUser();
+			};
+
 			const abort = () => {
 				activeUser.value = direction ? users[0] : users[users.length - 1];
-				scrollToActiveUser();
+				reveal();
 			};
 
 			// If there's no active user select the first or last one depending on direction
@@ -267,7 +444,7 @@ export default defineComponent({
 			}
 
 			activeUser.value = users[currentIndex];
-			scrollToActiveUser();
+			reveal();
 		};
 
 		return {
@@ -277,8 +454,18 @@ export default defineComponent({
 			activeUser,
 			userlist,
 			isBee,
-			hexOf,
-			initialOf,
+			names,
+			beeMore,
+			beeNetwork,
+			beeHere,
+			beeShown,
+			beeHidden,
+			beeShowMore,
+			beeCardNick,
+			beeCardUser,
+			beeCardTop,
+			beePick,
+			beeCloseCard,
 
 			setUserSearchInput,
 			getModeClass,

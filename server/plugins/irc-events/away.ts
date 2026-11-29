@@ -65,6 +65,9 @@ export default <IrcEventHandler>function (irc, network) {
 
 					user.away = away;
 
+					// BeeRoom: the people list fades away users, so refresh it
+					client.emit("users", {chan: chan.id});
+
 					break;
 				}
 			}

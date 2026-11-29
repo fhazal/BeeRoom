@@ -477,6 +477,12 @@ function initializeClient(
 		}
 	});
 
+	socket.on("bee:whois", (data) => {
+		if (_.isPlainObject(data)) {
+			client.beeWhois(data);
+		}
+	});
+
 	socket.on("more", (data) => {
 		if (_.isPlainObject(data)) {
 			const history = client.more(data);

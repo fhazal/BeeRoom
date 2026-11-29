@@ -3,11 +3,20 @@ import {IrcEventHandler} from "../../client";
 import Msg from "../../models/msg";
 import {MessageType} from "../../../shared/types/msg";
 import {ChanType} from "../../../shared/types/chan";
+import {pickWhois, takeQuietWhois} from "../beeWhois";
 
 export default <IrcEventHandler>function (irc, network) {
 	const client = this;
 
-	irc.on("whois", handleWhois);
+	irc.on("whois", (data) => {
+		// BeeRoom: the profile card asked for this one; answer the card only
+		if (takeQuietWhois(network, data.nick)) {
+			client.emit("bee:whois", {network: network.uuid, whois: pickWhois(data)});
+			return;
+		}
+
+		handleWhois(data);
+	});
 
 	irc.on("whowas", (data) => {
 		data.whowas = true;

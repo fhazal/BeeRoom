@@ -24,6 +24,7 @@ import {SearchQuery, SearchResponse} from "../shared/types/storage";
 import {SharedChan, ChanType} from "../shared/types/chan";
 import {SharedNetwork} from "../shared/types/network";
 import {isValidMsgid, isAllowedReaction, hasReacted} from "../shared/beeTags";
+import {isQuietWhoisNick, markQuietWhois} from "./plugins/beeWhois";
 import {ServerToClientEvents} from "../shared/types/socket-events";
 
 const events = [
@@ -618,6 +619,26 @@ class Client {
 				tags,
 			});
 		}
+	}
+
+	// BeeRoom: WHOIS for the people list profile card; the answer goes back
+	// to the card only ("bee:whois") and opens no query window
+	beeWhois(data: {target: unknown; nick: unknown}) {
+		if (typeof data.target !== "number" || !isQuietWhoisNick(data.nick)) {
+			return;
+		}
+
+		const target = this.find(data.target);
+
+		if (!target || !target.network.irc?.connected) {
+			return;
+		}
+
+		const irc = target.network.irc;
+
+		markQuietWhois(target.network, data.nick);
+		// Asking the nick's own server too brings back the idle time
+		irc.raw("WHOIS", data.nick, data.nick);
 	}
 
 	compileCustomHighlights() {
