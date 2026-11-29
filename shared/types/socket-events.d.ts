@@ -7,6 +7,7 @@ import {SharedChangelogData} from "./changelog";
 import {SharedConfiguration, LockedSharedConfiguration} from "./config";
 import {SearchResponse, SearchQuery} from "./storage";
 import {BeeWhoisData} from "./beeWhois";
+import {BeeTypingState} from "../beeTags";
 
 type Session = {
 	current: boolean;
@@ -89,6 +90,7 @@ interface ServerToClientEvents {
 	"msg:special": EventHandler<{chan: number; data?: Record<string, any>}>;
 	"msg:react": EventHandler<{chan: number; id: number; reactions: SharedReaction[]}>;
 	"bee:whois": EventHandler<{network: string; whois: BeeWhoisData}>;
+	"bee:typing": EventHandler<{chan: number; nick: string; state: BeeTypingState}>;
 	msg: EventHandler<{msg: SharedMsg; chan: number; highlight?: number; unread?: number}>;
 
 	init: EventHandler<{active: number; networks: SharedNetwork[]; token?: string}>;
@@ -172,6 +174,7 @@ interface ClientToServerEvents {
 
 	"msg:react": EventHandler<{target: number; msgid: string; emoji: string}>;
 	"bee:whois": EventHandler<{target: number; nick: string}>;
+	"bee:typing": EventHandler<{target: number; state: BeeTypingState}>;
 
 	"network:get": (uuid: string) => void;
 	// TODO typing

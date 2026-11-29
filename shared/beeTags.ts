@@ -108,3 +108,20 @@ export function hasReacted(
 	const reaction = reactions?.find((r) => r.emoji === emoji);
 	return !!reaction && reaction.nicks.some((n) => n.toLowerCase() === lower);
 }
+
+// IRCv3 typing (+typing client tag): the three states other clients may see
+export type BeeTypingState = "active" | "paused" | "done";
+
+export function isTypingState(value: unknown): value is BeeTypingState {
+	return value === "active" || value === "paused" || value === "done";
+}
+
+// The typing state on a TAGMSG (+typing, or the older +draft/typing)
+export function getTypingState(tags: Tags): BeeTypingState | undefined {
+	if (!tags) {
+		return undefined;
+	}
+
+	const value = tags["+typing"] ?? tags["+draft/typing"];
+	return isTypingState(value) ? value : undefined;
+}

@@ -116,6 +116,7 @@
 		>
 			{{ store.state.currentUserVisibleError }}
 		</div>
+		<BeeTyping v-if="isBee" :channel="channel" />
 		<BeeReplyBar v-if="isBee && channel.beeReply" :channel="channel" />
 		<ChatInput :network="network" :channel="channel" />
 	</div>
@@ -128,6 +129,7 @@ import ParsedMessage from "./ParsedMessage.vue";
 import MessageList from "./MessageList.vue";
 import ChatInput from "./ChatInput.vue";
 import BeeReplyBar from "./BeeReplyBar.vue";
+import BeeTyping from "./BeeTyping.vue";
 import ChatUserList from "./ChatUserList.vue";
 import SidebarToggle from "./SidebarToggle.vue";
 import MessageSearchForm from "./MessageSearchForm.vue";
@@ -149,6 +151,7 @@ export default defineComponent({
 		MessageList,
 		ChatInput,
 		BeeReplyBar,
+		BeeTyping,
 		ChatUserList,
 		SidebarToggle,
 		MessageSearchForm,

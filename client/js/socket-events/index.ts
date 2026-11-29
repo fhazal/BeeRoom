@@ -27,3 +27,4 @@ import "./mentions";
 import "./search";
 import "./mute_changed";
 import "./bee_whois";
+import "./bee_typing";

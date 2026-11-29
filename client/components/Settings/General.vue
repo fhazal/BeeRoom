@@ -86,6 +86,17 @@
 				/>
 			</label>
 		</div>
+		<div>
+			<h2>Privacy</h2>
+			<label class="opt">
+				<input
+					:checked="store.state.settings.beeShareTyping"
+					type="checkbox"
+					name="beeShareTyping"
+				/>
+				Let others see when I'm typing
+			</label>
+		</div>
 	</div>
 </template>
 

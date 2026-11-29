@@ -130,6 +130,10 @@ const defaultConfig = {
 	uploadCanvas: {
 		default: true,
 	},
+	// BeeRoom: let others see when I'm typing (IRCv3 +typing)
+	beeShareTyping: {
+		default: true,
+	},
 	userStyles: {
 		default: "",
 		apply(store: TypedStore, value: string) {

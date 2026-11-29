@@ -19,7 +19,7 @@
 					user.nick
 				}}</template></span
 			>
-			<small v-if="sub">{{ sub }}</small>
+			<small v-if="sub" :class="{'bee-typing-sub': typing}">{{ sub }}</small>
 		</span>
 		<span v-if="chip" class="bee-flag">{{ chip }}</span>
 		<span v-if="ircOper" class="bee-oper" title="IRC operator"
@@ -34,6 +34,7 @@ import type {ClientUser} from "../js/types";
 import eventbus from "../js/eventbus";
 import {useStore} from "../js/store";
 import {beeWhoisEntry} from "../js/helpers/beeWhois";
+import {isBeeTyping} from "../js/helpers/beeTyping";
 import {
 	beeHexBackground,
 	beeInitial,
@@ -51,6 +52,8 @@ export default defineComponent({
 	props: {
 		user: {type: Object as PropType<ClientUser>, required: true},
 		network: {type: String, default: ""},
+		// Room id, for "typing…"
+		chan: {type: Number, default: -1},
 		self: Boolean,
 		active: Boolean,
 		open: Boolean,
@@ -73,7 +76,13 @@ export default defineComponent({
 			return entry?.data && !entry.data.error ? entry.data : null;
 		});
 
+		const typing = computed(() => props.chan >= 0 && isBeeTyping(props.chan, props.user.nick));
+
 		const sub = computed(() => {
+			if (typing.value) {
+				return "typing…";
+			}
+
 			if (props.user.away) {
 				return "away: " + props.user.away;
 			}
@@ -112,6 +121,7 @@ export default defineComponent({
 			initial,
 			service,
 			isAway,
+			typing,
 			sub,
 			chip,
 			ircOper,

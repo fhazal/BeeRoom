@@ -21,9 +21,9 @@ import ClientManager from "./clientManager";
 import {MessageStorage} from "./plugins/messageStorage/types";
 import {StorageCleaner} from "./storageCleaner";
 import {SearchQuery, SearchResponse} from "../shared/types/storage";
-import {SharedChan, ChanType} from "../shared/types/chan";
+import {SharedChan, ChanType, ChanState} from "../shared/types/chan";
 import {SharedNetwork} from "../shared/types/network";
-import {isValidMsgid, isAllowedReaction, hasReacted} from "../shared/beeTags";
+import {isValidMsgid, isAllowedReaction, hasReacted, isTypingState} from "../shared/beeTags";
 import {isQuietWhoisNick, markQuietWhois} from "./plugins/beeWhois";
 import {ServerToClientEvents} from "../shared/types/socket-events";
 
@@ -53,6 +53,7 @@ const events = [
 	"topic",
 	"welcome",
 	"whois",
+	"beeTyping",
 ];
 
 type ClientPushSubscription = {
@@ -639,6 +640,36 @@ class Client {
 		markQuietWhois(target.network, data.nick);
 		// Asking the nick's own server too brings back the idle time
 		irc.raw("WHOIS", data.nick, data.nick);
+	}
+
+	// BeeRoom: tell a room or query we are typing (TAGMSG +typing). Only where
+	// the server has message-tags; the browser throttles and checks the setting.
+	beeTyping(data: {target: unknown; state: unknown}) {
+		if (typeof data.target !== "number" || !isTypingState(data.state)) {
+			return;
+		}
+
+		const target = this.find(data.target);
+
+		if (!target) {
+			return;
+		}
+
+		const {network, chan} = target;
+		const irc = network.irc;
+
+		if (
+			!irc?.connected ||
+			!irc.network.cap.isEnabled("message-tags") ||
+			!(
+				(chan.type === ChanType.CHANNEL && chan.state === ChanState.JOINED) ||
+				chan.type === ChanType.QUERY
+			)
+		) {
+			return;
+		}
+
+		irc.tagmsg(chan.name, {"+typing": data.state});
 	}
 
 	compileCustomHighlights() {

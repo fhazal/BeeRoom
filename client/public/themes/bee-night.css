@@ -1793,3 +1793,39 @@ code,
 	background: var(--bee-hover);
 	color: var(--bee-text);
 }
+
+/* "Kai is typing…" just above the compose box (IRCv3 +typing). Chat.vue
+   renders it only while a Bee theme is active and someone is typing. */
+.bee-typing {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 20px;
+	padding: 0 22px 4px;
+	overflow: hidden;
+	color: var(--bee-dim);
+	font-size: 12.5px;
+	white-space: nowrap;
+}
+
+.bee-typing > span:last-child {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bee-typing-dots {
+	flex: none;
+	display: inline-flex;
+	gap: 3px;
+}
+
+.bee-typing-dots i {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--bee-honey-text);
+}
+
+#chat .bee-person-name small.bee-typing-sub { color: var(--bee-honey-text); }

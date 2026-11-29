@@ -66,6 +66,7 @@ import type {ClientNetwork, ClientChan} from "../js/types";
 import {useStore} from "../js/store";
 import {ChanType} from "../../shared/types/chan";
 import {useBeeTheme} from "../js/helpers/beeTheme";
+import {beeTypingInput, beeTypingStop} from "../js/helpers/beeTyping";
 
 const formattingHotkeys = {
 	"mod+k": "\x03",
@@ -131,6 +132,15 @@ export default defineComponent({
 			props.channel.pendingMessage = (e.target as HTMLInputElement).value;
 			props.channel.inputHistoryPosition = 0;
 			setInputSize();
+
+			// BeeRoom: tell the room we are typing, when the setting allows it
+			const room =
+				props.channel.type === ChanType.CHANNEL || props.channel.type === ChanType.QUERY;
+			beeTypingInput(
+				props.channel.id,
+				props.channel.pendingMessage,
+				room && !!store.state.settings.beeShareTyping
+			);
 		};
 
 		const getInputPlaceholder = (channel: ClientChan) => {
@@ -170,6 +180,7 @@ export default defineComponent({
 			props.channel.pendingMessage = "";
 			input.value.value = "";
 			setInputSize();
+			beeTypingStop(target);
 
 			// Store new message in history if last message isn't already equal
 			if (props.channel.inputHistory[1] !== text) {

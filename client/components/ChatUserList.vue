@@ -49,6 +49,7 @@
 						:user="item.user"
 						:highlight="item.html"
 						:network="beeNetwork ? beeNetwork.uuid : ''"
+						:chan="channel.id"
 						:self="!!beeNetwork && item.user.nick === beeNetwork.nick"
 						:active="item.user === activeUser"
 						:open="item.user.nick === beeCardNick"

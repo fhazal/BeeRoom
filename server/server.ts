@@ -483,6 +483,12 @@ function initializeClient(
 		}
 	});
 
+	socket.on("bee:typing", (data) => {
+		if (_.isPlainObject(data)) {
+			client.beeTyping(data);
+		}
+	});
+
 	socket.on("more", (data) => {
 		if (_.isPlainObject(data)) {
 			const history = client.more(data);
