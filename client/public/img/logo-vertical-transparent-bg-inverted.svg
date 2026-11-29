@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 170" width="256" height="170"><polygon fill="#f2c94c" points="108.0,18.0 148.0,18.0 168.0,54.0 148.0,90.0 108.0,90.0 88.0,54.0"/><text x="128" y="150" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="34" fill="#f2f1eb" text-anchor="middle">BeeRoom</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 172" width="240" height="172"><g transform="translate(60 0) scale(.234)"><mask id="v" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#000"/><g transform="translate(256 250) scale(1.12) translate(-256 -250)">
+ <g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"><path d="M244 150 Q236 120 220 104"/><path d="M268 150 Q276 120 292 104"/></g>
+ <circle cx="218" cy="100" r="11" fill="#fff"/><circle cx="294" cy="100" r="11" fill="#fff"/>
+ <circle cx="256" cy="170" r="30" fill="#fff"/>
+ <ellipse cx="186" cy="232" rx="62" ry="40" transform="rotate(22 186 232)" fill="#fff"/>
+ <ellipse cx="326" cy="232" rx="62" ry="40" transform="rotate(-22 326 232)" fill="#fff"/>
+ <path d="M206 250 Q206 214 256 214 Q306 214 306 250 L306 300 Q306 346 256 392 Q206 346 206 300 Z" fill="#fff" stroke="#000" stroke-width="12"/>
+ <rect x="190" y="256" width="132" height="20" fill="#000"/><rect x="190" y="304" width="132" height="20" fill="#000"/>
+</g></mask><path d="M256 46 L438 150 L438 356 L384 388 L404 466 L318 420 L256 456 L74 356 L74 150 Z" fill="#F5B800" stroke="#F5B800" stroke-width="40" stroke-linejoin="round"/><rect width="512" height="512" fill="#111111" mask="url(#v)"/></g><text x="120" y="160" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-weight="700" font-size="40" fill="#fff">Bee<tspan fill="#F5B800">Room</tspan></text></svg>
