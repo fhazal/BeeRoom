@@ -73,6 +73,9 @@
 	--overlay-bg-color: #15171c80;
 	--date-marker-color: var(--bee-dim);
 	--unread-marker-color: var(--bee-honey-text);
+	--bee-rank-owner: #b13428;
+	--bee-rank-halfop: #0c6e65;
+	--bee-rank-voice: #276f2f;
 }
 
 @media (prefers-color-scheme: light) {
@@ -112,6 +115,9 @@
 		--overlay-bg-color: #15171c80;
 		--date-marker-color: var(--bee-dim);
 		--unread-marker-color: var(--bee-honey-text);
+		--bee-rank-owner: #b13428;
+		--bee-rank-halfop: #0c6e65;
+		--bee-rank-voice: #276f2f;
 	}
 }
 

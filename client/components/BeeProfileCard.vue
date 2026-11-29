@@ -10,7 +10,7 @@
 		<div class="bee-card-body">
 			<span class="bee-avatar bee-card-av" aria-hidden="true"
 				><span class="bee-hex" :style="{background: hex}">{{ initial }}</span
-				><i v-if="!service" :class="['bee-dot', {away: !!user.away}]"
+				><i v-if="!service" :class="['bee-dot', {away: isAway}]"
 			/></span>
 			<h4 class="bee-card-nick">
 				<span class="bee-card-name">{{ user.nick }}</span>
@@ -18,9 +18,9 @@
 				<span v-if="chip" class="bee-flag">{{ chip }}</span>
 			</h4>
 			<div class="bee-card-acc">
-				<template v-if="whois && whois.account">
+				<template v-if="account">
 					<span class="bee-ico bee-card-check" aria-hidden="true" />Signed in as
-					<b>{{ whois.account }}</b>
+					<b>{{ account }}</b>
 				</template>
 				<template v-else-if="loading">Looking up…</template>
 				<template v-else-if="gone">Not on the network now</template>
@@ -70,6 +70,7 @@ import {
 	beeInitial,
 	beePeopleGroupKey,
 	beeRankTag,
+	isBeeAway,
 	isBeeService,
 } from "../js/helpers/beeTheme";
 
@@ -112,8 +113,12 @@ export default defineComponent({
 				return "SERVICE";
 			}
 
-			return whois.value?.bot ? "BOT" : "";
+			return props.user.bot || whois.value?.bot ? "BOT" : "";
 		});
+
+		// The WHO sent on join already knows these, before the WHOIS is back
+		const isAway = computed(() => isBeeAway(props.user));
+		const account = computed(() => whois.value?.account || props.user.account || "");
 
 		// Rooms we are in too: from the WHOIS channel list when it came back,
 		// otherwise from the user lists this client already has
@@ -271,6 +276,8 @@ export default defineComponent({
 			gone,
 			whois,
 			chip,
+			isAway,
+			account,
 			rows,
 			message,
 			mention,

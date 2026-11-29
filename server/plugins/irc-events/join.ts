@@ -3,6 +3,7 @@ import User from "../../models/user";
 import type {IrcEventHandler} from "../../client";
 import {MessageType} from "../../../shared/types/msg";
 import {ChanState} from "../../../shared/types/chan";
+import {beeWhoChannel} from "../beeWho";
 
 export default <IrcEventHandler>function (irc, network) {
 	const client = this;
@@ -53,5 +54,13 @@ export default <IrcEventHandler>function (irc, network) {
 		client.emit("users", {
 			chan: chan.id,
 		});
+
+		// BeeRoom: one WHO when we join (or rejoin after a reconnect) fills in
+		// away, account, bot and IRC operator for the people list
+		if (data.nick === irc.user.nick) {
+			beeWhoChannel(network, chan.name, (whoChan) => {
+				client.emit("users", {chan: whoChan.id});
+			});
+		}
 	});
 };

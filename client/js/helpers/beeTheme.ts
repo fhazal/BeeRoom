@@ -118,6 +118,9 @@ const services = new Set([
 
 export const isBeeService = (nick: string) => services.has(nick.toLowerCase());
 
+// Away from away-notify (with a reason) or from WHO on join (G flag, no reason)
+export const isBeeAway = (user: {away?: string; gone?: boolean}) => !!user.away || !!user.gone;
+
 // Rank tag on the profile card ("@op", "~owner")
 const rankTags: Record<string, string> = {
 	owner: "owner",

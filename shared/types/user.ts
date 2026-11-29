@@ -5,4 +5,9 @@ export type SharedUser = {
 	away: string;
 	nick: string;
 	lastMessage: number;
+	// BeeRoom: from WHO on join; gone = away with no known reason
+	gone?: boolean;
+	account?: string;
+	bot?: boolean;
+	oper?: boolean;
 };

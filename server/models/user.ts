@@ -8,6 +8,12 @@ class User {
 	away!: string;
 	nick!: string;
 	lastMessage!: number;
+	// BeeRoom: from WHO on join (see plugins/beeWho.ts) for the people list.
+	// gone = away with no known reason (WHO gives none); the reason is in away.
+	gone!: boolean;
+	account!: string;
+	bot!: boolean;
+	oper!: boolean;
 
 	constructor(attr: Partial<User>, prefix?: Prefix) {
 		_.defaults(this, attr, {
@@ -15,6 +21,10 @@ class User {
 			away: "",
 			nick: "",
 			lastMessage: 0,
+			gone: false,
+			account: "",
+			bot: false,
+			oper: false,
 		});
 
 		Object.defineProperty(this, "mode", {
@@ -39,6 +49,11 @@ class User {
 			// BeeRoom: the people list shows who is away
 			away: this.away,
 			lastMessage: this.lastMessage,
+			// BeeRoom: WHO facts, sent only when set so big rooms stay small
+			...(this.gone ? {gone: true} : {}),
+			...(this.account ? {account: this.account} : {}),
+			...(this.bot ? {bot: true} : {}),
+			...(this.oper ? {oper: true} : {}),
 		};
 	}
 }

@@ -126,7 +126,7 @@ import Username from "./Username.vue";
 import BeeUserRow from "./BeeUserRow.vue";
 import BeeProfileCard from "./BeeProfileCard.vue";
 import {useStore} from "../js/store";
-import {beeGroupPeople, useBeeTheme} from "../js/helpers/beeTheme";
+import {beeGroupPeople, isBeeAway, useBeeTheme} from "../js/helpers/beeTheme";
 
 // Bee people list: rows drawn at first, and how many more each "+ N more" adds
 const BEE_PEOPLE_CAP = 150;
@@ -211,7 +211,9 @@ export default defineComponent({
 		let beeObserver: IntersectionObserver | undefined;
 
 		const beeNetwork = computed(() => store.getters.findChannel(props.channel.id)?.network);
-		const beeHere = computed(() => props.channel.users.filter((user) => !user.away).length);
+		const beeHere = computed(
+			() => props.channel.users.filter((user) => !isBeeAway(user)).length
+		);
 
 		const beeGroups = computed(() => {
 			const items =

@@ -40,6 +40,12 @@
 	/* light-only fixes for text colours that style.css hardcodes for dark */
 	--date-marker-color: var(--bee-dim);
 	--unread-marker-color: var(--bee-honey-text);
+
+	/* people list rank colours, darker so they read on paper (4.5:1 or more);
+	   admin and op use --bee-honey-text */
+	--bee-rank-owner: #b13428;
+	--bee-rank-halfop: #0c6e65;
+	--bee-rank-voice: #276f2f;
 }
 
 #chat .msg[data-type="action"] .from,

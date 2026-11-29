@@ -38,12 +38,14 @@ import {
 	beeHexBackground,
 	beeInitial,
 	beePeopleGroupKey,
+	isBeeAway,
 	isBeeService,
 } from "../js/helpers/beeTheme";
 
 // One person in the Bee people list: hex avatar with a here/away dot, rank
 // symbol, nick, a muted second line, BOT / SERVICE chip and an IRC operator
-// shield. Account, bot and operator are known once a WHOIS came back.
+// shield. Away, account, bot and operator come from the WHO sent on join,
+// and from the WHOIS once a profile card was opened.
 export default defineComponent({
 	name: "BeeUserRow",
 	props: {
@@ -65,7 +67,7 @@ export default defineComponent({
 		);
 		const initial = computed(() => beeInitial(props.user.nick));
 		const service = computed(() => isBeeService(props.user.nick));
-		const isAway = computed(() => !!props.user.away);
+		const isAway = computed(() => isBeeAway(props.user));
 		const whois = computed(() => {
 			const entry = props.network ? beeWhoisEntry(props.network, props.user.nick) : undefined;
 			return entry?.data && !entry.data.error ? entry.data : null;
@@ -76,11 +78,15 @@ export default defineComponent({
 				return "away: " + props.user.away;
 			}
 
+			if (props.user.gone) {
+				return "away";
+			}
+
 			if (props.self) {
 				return "you";
 			}
 
-			return whois.value?.account || "";
+			return props.user.account || whois.value?.account || "";
 		});
 
 		const chip = computed(() => {
@@ -88,10 +94,12 @@ export default defineComponent({
 				return "SERVICE";
 			}
 
-			return whois.value?.bot ? "BOT" : "";
+			return props.user.bot || whois.value?.bot ? "BOT" : "";
 		});
 
-		const ircOper = computed(() => !service.value && !!whois.value?.operator);
+		const ircOper = computed(
+			() => !service.value && (!!props.user.oper || !!whois.value?.operator)
+		);
 
 		const openContextMenu = (event: Event) => {
 			eventbus.emit("contextmenu:user", {event, user: props.user});

@@ -59,11 +59,13 @@ export default <IrcEventHandler>function (irc, network) {
 				case ChanType.CHANNEL: {
 					user = chan.findUser(data.nick);
 
-					if (!user || user.away === away) {
+					if (!user || (user.away === away && user.gone === !!away)) {
 						return;
 					}
 
 					user.away = away;
+					// BeeRoom: away-notify is newer than what WHO said
+					user.gone = !!away;
 
 					// BeeRoom: the people list fades away users, so refresh it
 					client.emit("users", {chan: chan.id});
