@@ -35,6 +35,7 @@ export default {
 // BeeRoom: the themes offered in Settings. default.css and morning.css stay
 // on disk (bee.css builds on default.css) but are not offered.
 const beeroomThemes: Record<string, {displayName: string; themeColor: string}> = {
+	bajubesi: {displayName: "BajuBesi", themeColor: "#14161b"},
 	bee: {displayName: "Bee (follows device)", themeColor: "#090a0c"},
 	"bee-day": {displayName: "Bee Day", themeColor: "#faf8f2"},
 	"bee-night": {displayName: "Bee Night", themeColor: "#090a0c"},

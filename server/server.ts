@@ -19,7 +19,7 @@ import Identification from "./identification";
 import changelog from "./plugins/changelog";
 import inputs from "./plugins/inputs";
 import Auth from "./plugins/auth";
-import {injectServerConfig} from "./plugins/html-config";
+import {injectServerConfig, allowedFrameAncestors} from "./plugins/html-config";
 
 import themes from "./plugins/packages/themes";
 themes.loadLocalThemes();
@@ -365,9 +365,7 @@ function allRequests(_req: Request, res: Response, next: NextFunction) {
 // frameAncestors is the CSP list of pages that may frame BeeRoom: the
 // configured origins (plain http(s)://host[:port] only), else 'none'.
 function frameAncestors(): string {
-	const ok = (Config.values.frameAncestors || []).filter((o) =>
-		/^https?:\/\/[a-z0-9.\-[\]:]+$/i.test(String(o))
-	);
+	const ok = allowedFrameAncestors();
 	return ok.length ? ok.join(" ") : "'none'";
 }
 
@@ -420,9 +418,10 @@ function getBaseHtml(): string {
 	return cachedHtml;
 }
 
-function indexRequest(_req: Request, res: Response) {
+function indexRequest(req: Request, res: Response) {
 	try {
-		const html = injectServerConfig(getBaseHtml());
+		const scheme = typeof req.query.scheme === "string" ? req.query.scheme : "";
+		const html = injectServerConfig(getBaseHtml(), scheme);
 		res.setHeader("Content-Type", "text/html");
 		res.send(html);
 	} catch (e) {

@@ -1,0 +1,167 @@
+/* BeeRoom theme "BajuBesi": the Bee layout (hex avatars, rank tags) in BajuBesi red,
+   for the chat embedded on bajubesi.com.my. Dark by default, light when the device
+   prefers light, and the framing page can force either one: ?scheme=light|dark
+   (the server writes data-scheme on <html>) or postMessage {type:"bb-scheme"}.
+   Fonts: Chakra Petch (headings, labels), Atkinson Hyperlegible (body), Google Fonts (OFL). */
+
+/* stylelint-disable no-duplicate-selectors */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&display=swap");
+@import "bee-night.css";
+
+/* ---------- Dark (default) ---------- */
+:root {
+	color-scheme: dark;
+
+	--bee-bg: #14161b;
+	--bee-side: #181a20;
+	--bee-panel: #1c1f26;
+	--bee-panel2: #22252d;
+	--bee-line: #2a2e37;
+	--bee-text: #eef0f4;
+	--bee-muted: #9aa1ad;
+	--bee-dim: #8e95a1;
+
+	/* "yellow" = the accent fill (bars, buttons); "honey-text" = the accent as text */
+	--bee-yellow: #d41e27;
+	--bee-honey-text: #ff4a52;
+	--bee-on-honey: #fff;
+	--bee-tint: #d41e271a;
+	--bee-hover: #ffffff08;
+	--bee-msg: #dfe2e8;
+	--bee-shadow: #0009;
+	--bee-scroll: #2f333d;
+	--bee-red: #ff7a7f;
+	--bb-hover: #e8343d;
+	--unread-marker-color: var(--bee-honey-text);
+	--overlay-bg-color: #000000b0;
+}
+
+/* ---------- Light: forced by the parent page, or the device when nothing is forced ---------- */
+:root[data-scheme="light"] {
+	color-scheme: light;
+
+	--bee-bg: #f3f4f7;
+	--bee-side: #eceef2;
+	--bee-panel: #fff;
+	--bee-panel2: #f8f9fb;
+	--bee-line: #dfe2e8;
+	--bee-text: #15171c;
+	--bee-muted: #5b6270;
+	--bee-dim: #5f6673;
+	--bee-yellow: #d41e27;
+	--bee-honey-text: #d11d26;
+	--bee-on-honey: #fff;
+	--bee-tint: #d41e271a;
+	--bee-hover: #0000000a;
+	--bee-msg: #2a2d34;
+	--bee-shadow: #15171c26;
+	--bee-scroll: #c9cdd5;
+	--bee-green: #2d7a3e;
+	--bee-red: #b0372a;
+	--bb-hover: #b3141c;
+	--bee-logo-light: inline-block;
+	--bee-logo-dark: none;
+	--bee-nick: #3a3d45;
+	--bee-n1: #8a5a00;
+	--bee-n2: #2d7a3e;
+	--bee-n3: #a3480f;
+	--bee-n4: #2f62a8;
+	--bee-n5: #a3377f;
+	--bee-n6: #6a46b0;
+	--bee-n7: #b0372a;
+	--bee-n8: #1a6f69;
+	--overlay-bg-color: #15171c80;
+	--date-marker-color: var(--bee-dim);
+	--unread-marker-color: var(--bee-honey-text);
+}
+
+@media (prefers-color-scheme: light) {
+	:root:not([data-scheme="dark"]) {
+		color-scheme: light;
+
+		--bee-bg: #f3f4f7;
+		--bee-side: #eceef2;
+		--bee-panel: #fff;
+		--bee-panel2: #f8f9fb;
+		--bee-line: #dfe2e8;
+		--bee-text: #15171c;
+		--bee-muted: #5b6270;
+		--bee-dim: #5f6673;
+		--bee-yellow: #d41e27;
+		--bee-honey-text: #d11d26;
+		--bee-on-honey: #fff;
+		--bee-tint: #d41e271a;
+		--bee-hover: #0000000a;
+		--bee-msg: #2a2d34;
+		--bee-shadow: #15171c26;
+		--bee-scroll: #c9cdd5;
+		--bee-green: #2d7a3e;
+		--bee-red: #b0372a;
+		--bb-hover: #b3141c;
+		--bee-logo-light: inline-block;
+		--bee-logo-dark: none;
+		--bee-nick: #3a3d45;
+		--bee-n1: #8a5a00;
+		--bee-n2: #2d7a3e;
+		--bee-n3: #a3480f;
+		--bee-n4: #2f62a8;
+		--bee-n5: #a3377f;
+		--bee-n6: #6a46b0;
+		--bee-n7: #b0372a;
+		--bee-n8: #1a6f69;
+		--overlay-bg-color: #15171c80;
+		--date-marker-color: var(--bee-dim);
+		--unread-marker-color: var(--bee-honey-text);
+	}
+}
+
+/* ---------- Fonts ---------- */
+body,
+#chat,
+#sidebar,
+#form,
+input,
+textarea,
+button { font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
+
+#sidebar .logo-container::after,
+.window h1,
+.window h2,
+.window h3,
+#chat .header .title,
+#sidebar .channel-list-item[data-type="lobby"],
+#chat .userlist .user-mode-title,
+.bee-welcome-card h2,
+.btn,
+.bee-hex { font-family: "Chakra Petch", "Atkinson Hyperlegible", sans-serif; }
+
+#sidebar .logo-container::after { content: "BajuBesi Chat"; }
+
+/* ---------- Red accent: white on red, darker red on hover ---------- */
+#sidebar .badge.highlight,
+#form #submit,
+#connect .btn,
+#sign-in .btn { color: var(--bee-on-honey); }
+
+.btn:hover,
+.btn:focus,
+#connect .btn:hover,
+#sign-in .btn:hover,
+#form #submit:hover {
+	border-color: var(--bb-hover);
+	background: var(--bb-hover);
+	color: var(--bee-on-honey);
+}
+
+/* Active channel: red inset bar + 10% red tint; unread counts in red */
+#sidebar .channel-list-item.active {
+	border-left-color: transparent;
+	box-shadow: inset 3px 0 0 var(--bee-yellow);
+	background: var(--bee-tint);
+}
+
+#sidebar .channel-list-item.has-unread .badge { color: var(--bee-honey-text); }
+
+#chat .msg[data-type="action"] .from,
+#chat .msg[data-type="action"] .content,
+#chat .msg[data-type="action"] .user { color: var(--bee-honey-text); }

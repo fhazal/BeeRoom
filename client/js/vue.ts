@@ -10,6 +10,7 @@ import socket from "./socket";
 import "./socket-events"; // this sets up all socket event listeners, do not remove
 import eventbus from "./eventbus";
 
+import "./bee-scheme";
 import "./webpush";
 import "./keybinds";
 import {LoungeWindow} from "./types";
