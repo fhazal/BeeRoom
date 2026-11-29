@@ -1,7 +1,20 @@
+import net from "net";
+
 import {IrcEventHandler} from "../../client";
 
 import Msg from "../../models/msg";
 import STSPolicies from "../sts";
+
+// An STS upgrade only makes sense for a hostname: a certificate never names
+// 127.0.0.1 or localhost, so upgrading a local link (BeeRoom next to its own
+// IRC server) would fail the certificate check and drop every user.
+export function stsUpgradeAllowed(host: string): boolean {
+	const h = (host || "")
+		.trim()
+		.toLowerCase()
+		.replace(/^\[|\]$/g, "");
+	return h !== "" && h !== "localhost" && !h.endsWith(".localhost") && net.isIP(h) === 0;
+}
 
 export default <IrcEventHandler>function (irc, network) {
 	const client = this;
@@ -38,7 +51,7 @@ export default <IrcEventHandler>function (irc, network) {
 		} else {
 			const port = parseInt(values.port, 10);
 
-			if (isNaN(port)) {
+			if (isNaN(port) || !stsUpgradeAllowed(network.host)) {
 				return;
 			}
 
