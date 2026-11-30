@@ -16,7 +16,7 @@
 				class="btn"
 				@click.prevent="registerProtocol"
 			>
-				Open irc:// URLs with BeeRoom
+				Open irc:// URLs with {{ appName }}
 			</button>
 		</div>
 		<div v-if="store.state.serverConfiguration?.fileUpload">
