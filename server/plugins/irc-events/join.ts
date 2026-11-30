@@ -4,6 +4,7 @@ import type {IrcEventHandler} from "../../client";
 import {MessageType} from "../../../shared/types/msg";
 import {ChanState} from "../../../shared/types/chan";
 import {beeWhoChannel} from "../beeWho";
+import {beeRequestModes} from "../beeModes";
 
 export default <IrcEventHandler>function (irc, network) {
 	const client = this;
@@ -31,6 +32,8 @@ export default <IrcEventHandler>function (irc, network) {
 			network.irc.raw("MODE", chan.name);
 		} else if (data.nick === irc.user.nick) {
 			chan.state = ChanState.JOINED;
+			// BeeRoom: modes may have changed while we were away (header chips)
+			beeRequestModes(network, chan);
 
 			client.emit("channel:state", {
 				chan: chan.id,

@@ -29,3 +29,4 @@ import "./mute_changed";
 import "./bee_whois";
 import "./bee_typing";
 import "./bee_netinfo";
+import "./bee_modes";

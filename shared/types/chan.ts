@@ -39,4 +39,6 @@ export type SharedChan = {
 	data?: any;
 	closed?: boolean;
 	num_users?: number;
+	// BeeRoom: own channel modes, e.g. "knt" (no list or rank modes)
+	beeModes?: string;
 };

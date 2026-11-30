@@ -33,6 +33,11 @@ export default <IrcEventHandler>function (irc, network) {
 			}
 		});
 
+		// BeeRoom: a rejoin asks again for the header chips, quietly
+		if (targetChan.beeQuietModes) {
+			return;
+		}
+
 		const msg = new Msg({
 			type: MessageType.MODE_CHANNEL,
 			text: `${data.raw_modes} ${data.raw_params.join(" ")}`,

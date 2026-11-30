@@ -92,6 +92,7 @@ interface ServerToClientEvents {
 	"bee:whois": EventHandler<{network: string; whois: BeeWhoisData}>;
 	"bee:typing": EventHandler<{chan: number; nick: string; state: BeeTypingState}>;
 	"bee:netinfo": EventHandler<{network: string; info: SharedBeeNetInfo}>;
+	"bee:modes": EventHandler<{chan: number; modes: string}>;
 	msg: EventHandler<{msg: SharedMsg; chan: number; highlight?: number; unread?: number}>;
 
 	init: EventHandler<{active: number; networks: SharedNetwork[]; token?: string}>;

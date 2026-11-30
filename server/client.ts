@@ -55,6 +55,7 @@ const events = [
 	"whois",
 	"beeTyping",
 	"beeNetInfo",
+	"beeModes",
 ];
 
 type ClientPushSubscription = {
