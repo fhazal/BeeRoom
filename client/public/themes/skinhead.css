@@ -200,3 +200,12 @@
 #chat.bee-bubbles .msg.bee-talk.self .bee-bub,
 #chat.bee-bubbles .msg.bee-talk.self.bee-cont .bee-bub { border-radius: 4px; }
 #chat.bee-bubbles .msg.bee-talk .bee-quote { border-radius: 0 4px 4px 0; }
+
+::placeholder,
+.input::placeholder,
+textarea::placeholder,
+.jump-to-input .input::placeholder,
+form.message-search input::placeholder {
+	color: var(--bee-dim);
+	opacity: 1;
+}

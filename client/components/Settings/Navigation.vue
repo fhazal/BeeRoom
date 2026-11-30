@@ -1,6 +1,9 @@
 <template>
 	<!-- 220px is the width of the sidebar, and we add 100px to allow for the text -->
 	<aside class="settings-menu">
+		<router-link v-if="store.state.networks.length === 0" to="/connect" class="back-to-connect"
+			>&larr; Back to Connect</router-link
+		>
 		<h2>Settings</h2>
 		<ul role="navigation" aria-label="Settings tabs">
 			<SettingTabItem v-if="showGeneral" name="General" class-name="general" to="" />
@@ -104,7 +107,7 @@ export default defineComponent({
 	setup() {
 		const store = useStore();
 		const isPublic = store.state.serverConfiguration?.public;
-		return {isPublic, showGeneral: shouldShowGeneralSettings()};
+		return {store, isPublic, showGeneral: shouldShowGeneralSettings()};
 	},
 });
 </script>

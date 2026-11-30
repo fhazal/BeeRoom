@@ -789,6 +789,27 @@ background on hover (unless active) */
 	text-align: center;
 }
 
+#sidebar .empty .empty-connect {
+	display: block;
+	margin: 12px 12px 0;
+	padding: 9px;
+	border-radius: 4px;
+	font-weight: bold;
+	text-decoration: none;
+	background: var(--bee-yellow, #f2c94c);
+	color: var(--bee-on-yellow, #111);
+}
+
+#help .back-to-connect,
+#settings .back-to-connect {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--bee-honey-text, var(--bee-yellow, inherit));
+	text-decoration: none;
+}
+
 .channel-list-item[data-type="lobby"] {
 	color: #84ce88;
 	font-size: 15px;

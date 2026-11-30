@@ -6,6 +6,7 @@
 		aria-label="Network and Channel list"
 	>
 		You are not connected to any networks yet.
+		<router-link to="/connect" class="empty-connect">Connect</router-link>
 	</div>
 	<div v-else ref="networklist" role="navigation" aria-label="Network and Channel list">
 		<div class="jump-to-input">

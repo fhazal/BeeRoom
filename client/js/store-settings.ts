@@ -53,6 +53,11 @@ export function createSettingsStore(store: Store<State>) {
 
 				commit("set", {name, value});
 				storage.set("settings", JSON.stringify(state));
+
+				if (name === "theme") {
+					storage.set("theme-picked", "1");
+				}
+
 				settingConfig.apply(store, value);
 
 				if (!sync) {
@@ -81,6 +86,16 @@ function loadFromLocalStorage() {
 
 	if (!storedSettings) {
 		return {};
+	}
+
+	// The stored theme only counts when the user (or server sync) really picked one;
+	// otherwise follow the server default. "sk-theme-once" marks the old live hot patch.
+	if (storage.get("theme-picked") !== "1") {
+		if (storage.get("sk-theme-once")) {
+			storage.set("theme-picked", "1");
+		} else {
+			delete storedSettings.theme;
+		}
 	}
 
 	// Older The Lounge versions converted highlights to an array, turn it back into a string

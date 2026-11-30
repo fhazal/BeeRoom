@@ -4,6 +4,12 @@
 			<SidebarToggle />
 		</div>
 		<div class="container">
+			<router-link
+				v-if="store.state.networks.length === 0"
+				to="/connect"
+				class="back-to-connect"
+				>&larr; Back to Connect</router-link
+			>
 			<h1 class="title">Help</h1>
 
 			<h2 class="help-version-title">
