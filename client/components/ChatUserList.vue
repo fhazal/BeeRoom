@@ -106,6 +106,8 @@
 			:anchor="beeCardTop"
 			@close="beeCloseCard"
 		/>
+		<!-- phones: the dimmed strip of room beside the open list; a tap closes the list -->
+		<div v-if="isBee" class="bee-people-scrim" aria-hidden="true" @click="beeClosePeople" />
 	</aside>
 </template>
 
@@ -262,6 +264,8 @@ export default defineComponent({
 		const beeCloseCard = () => {
 			beeCardNick.value = null;
 		};
+
+		const beeClosePeople = () => store.commit("userlistOpen", false);
 
 		// Click on a row: open its profile card next to the list (click again to close)
 		const beePick = (user: ClientUser, event: MouseEvent) => {
@@ -469,6 +473,7 @@ export default defineComponent({
 			beeCardTop,
 			beePick,
 			beeCloseCard,
+			beeClosePeople,
 
 			setUserSearchInput,
 			getModeClass,

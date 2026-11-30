@@ -571,7 +571,10 @@ a,
 	background: var(--bee-yellow);
 }
 
-#chat .bee-person.away { opacity: 0.45; }
+/* away: the avatar and its dot fade; the nick and the reason stay in the dim text colour,
+   which keeps 4.5:1 on the people list */
+#chat .bee-person.away .bee-avatar { opacity: 0.45; }
+#chat .bee-person.away .bee-person-nick { color: var(--bee-dim); }
 
 .bee-avatar {
 	position: relative;
@@ -780,6 +783,8 @@ a,
 /* ---------- People list: phone drawer ----------
    Opened by the header people button or a swipe left in the room (useBeeSwipe); a swipe
    right closes it. It slides in from the right and dims the strip of room it leaves. */
+#chat .bee-people-scrim { display: none; }
+
 @media (max-width: 768px) {
 	#chat .userlist.bee-people {
 		width: min(300px, 85vw);
@@ -789,6 +794,16 @@ a,
 	#viewport.userlist-open #chat .userlist.bee-people {
 		transform: translateX(0);
 		box-shadow: var(--bee-drawer-shadow), 0 0 0 100vmax var(--overlay-bg-color);
+	}
+
+	/* a tap on the dimmed strip closes the list (ChatUserList.vue), like a swipe right */
+	#viewport.userlist-open #chat .bee-people-scrim {
+		display: block;
+		position: absolute;
+		top: 0;
+		right: 100%;
+		bottom: 0;
+		width: 100vw;
 	}
 
 	#chat .bee-people .bee-card {
@@ -2897,6 +2912,13 @@ code,
 @media (max-width: 768px) {
 	#chat .bee-head .bee-seg { display: none; }
 	#chat .header.bee-head .lt { --ico: var(--i-chev-l); }
+}
+
+/* touch screens: a tap leaves :hover on, so a header tooltip would stay up over the
+   buttons next to it; Bee header tooltips show only where there is a real hover */
+@media (hover: none) {
+	#chat .bee-head .tooltipped::before,
+	#chat .bee-head .tooltipped::after { display: none; }
 }
 
 @media (max-width: 479px) {
