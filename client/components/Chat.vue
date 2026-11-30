@@ -7,6 +7,8 @@
 				'time-seconds': store.state.settings.showSeconds,
 				'time-12h': store.state.settings.use12hClock,
 				'colored-nicks': true, // TODO temporarily fixes themes, to be removed in next major version
+				'bee-bubbles': beeView === 'bubbles',
+				'bee-lines': beeView === 'lines',
 			}"
 		>
 			<div
@@ -16,7 +18,7 @@
 				:aria-label="channel.name"
 				role="tabpanel"
 			>
-				<div class="header">
+				<div v-if="!isBee" class="header">
 					<SidebarToggle />
 					<span class="title" :aria-label="'Currently open ' + channel.type">{{
 						channel.name
@@ -75,6 +77,8 @@
 						/>
 					</span>
 				</div>
+				<BeeChatHeader v-else :network="network" :channel="channel" />
+				<BeePinned v-if="isBee" :network="network" :channel="channel" />
 				<div v-if="channel.type === 'special'" class="chat-content">
 					<div class="chat">
 						<div class="messages">
@@ -129,6 +133,8 @@ import ParsedMessage from "./ParsedMessage.vue";
 import MessageList from "./MessageList.vue";
 import ChatInput from "./ChatInput.vue";
 import BeeReplyBar from "./BeeReplyBar.vue";
+import BeeChatHeader from "./BeeChatHeader.vue";
+import BeePinned from "./BeePinned.vue";
 import BeeTyping from "./BeeTyping.vue";
 import ChatUserList from "./ChatUserList.vue";
 import SidebarToggle from "./SidebarToggle.vue";
@@ -143,6 +149,7 @@ import {useStore} from "../js/store";
 import {SpecialChanType, ChanType} from "../../shared/types/chan";
 import parseStyle from "../js/helpers/ircmessageparser/parseStyle";
 import {useBeeTheme} from "../js/helpers/beeTheme";
+import {useBeeView} from "../js/helpers/beeChat";
 
 export default defineComponent({
 	name: "Chat",
@@ -152,6 +159,8 @@ export default defineComponent({
 		ChatInput,
 		BeeReplyBar,
 		BeeTyping,
+		BeeChatHeader,
+		BeePinned,
 		ChatUserList,
 		SidebarToggle,
 		MessageSearchForm,
@@ -165,6 +174,7 @@ export default defineComponent({
 	setup(props, {emit}) {
 		const store = useStore();
 		const isBee = useBeeTheme();
+		const beeView = useBeeView();
 
 		const messageList = ref<typeof MessageList>();
 		const topicInput = ref<HTMLInputElement | null>(null);
@@ -282,6 +292,7 @@ export default defineComponent({
 		return {
 			store,
 			isBee,
+			beeView,
 			messageList,
 			topicInput,
 			plainTopic,

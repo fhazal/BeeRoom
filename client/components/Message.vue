@@ -41,13 +41,15 @@
 					<span class="only-copy" aria-hidden="true">{{
 						message.type === "action" ? "*\u00a0" : "\u003c"
 					}}</span>
+					<span v-if="beeRankClass" :class="['bee-rk', beeRankClass]">{{
+						message.from.mode
+					}}</span>
 					<Username :user="message.from" :network="network" :channel="channel">{{
 						message.from.nick
 					}}</Username>
 					<span v-if="message.type !== 'action'" class="only-copy" aria-hidden="true"
 						>&gt;&nbsp;</span
 					>
-					<span v-if="beeRankTag" class="bee-rank">{{ beeRankTag }}</span>
 				</span>
 			</template>
 			<span v-else class="from">
@@ -58,22 +60,25 @@
 				}}</span>
 			</span>
 			<span class="content" dir="auto">
-				<span
-					v-if="message.replyTo && replyOriginal"
-					class="bee-quote"
-					role="button"
-					tabindex="0"
-					@click.stop="jumpToReply"
-					@keydown.enter.prevent="jumpToReply"
-					><span class="bee-quote-nick">{{ replyOriginal.from?.nick }}</span
-					>: {{ replyQuoteText }}</span
-				>
-				<span v-else-if="message.replyTo" class="bee-quote bee-quote-missing"
-					>replying to an earlier message</span
-				>
-				<!-- actions: the nick is already in the group header, so only the text -->
-				<StatusmsgMarker :group="message.statusmsgGroup" />
-				<ParsedMessage :network="network" :message="message" />
+				<!-- the bubble (Bubbles view); previews and reactions sit under it -->
+				<span class="bee-bub">
+					<span
+						v-if="message.replyTo && replyOriginal"
+						class="bee-quote"
+						role="button"
+						tabindex="0"
+						@click.stop="jumpToReply"
+						@keydown.enter.prevent="jumpToReply"
+						><span class="bee-quote-nick">{{ replyOriginal.from?.nick }}</span
+						>: <span class="bee-quote-text">{{ replyQuoteText }}</span></span
+					>
+					<span v-else-if="message.replyTo" class="bee-quote bee-quote-missing"
+						>replying to an earlier message</span
+					>
+					<!-- actions: the nick is already in the group header, so only the text -->
+					<StatusmsgMarker :group="message.statusmsgGroup" />
+					<ParsedMessage :network="network" :message="message" />
+				</span>
 				<LinkPreview
 					v-for="preview in message.previews"
 					:key="preview.link"
@@ -167,7 +172,8 @@ import BeeReactions from "./BeeReactions.vue";
 
 import type {ClientChan, ClientMessage, ClientNetwork} from "../js/types";
 import {useStore} from "../js/store";
-import {beeHexBackground, beeInitial, beeRank} from "../js/helpers/beeTheme";
+import {beeHexBackground, beeInitial} from "../js/helpers/beeTheme";
+import {beeRankClass as rankClass} from "../js/helpers/beeChat";
 import {beeFlashMessage, beeOpen, beeShortText, closeBeeBar} from "../js/helpers/beeMessage";
 
 MessageTypes.ParsedMessage = ParsedMessage;
@@ -230,7 +236,7 @@ export default defineComponent({
 			beeHexBackground(props.message.from?.nick || "", store.state.settings.coloredNicks)
 		);
 		const beeLetter = computed(() => beeInitial(props.message.from?.nick || "?"));
-		const beeRankTag = computed(() => beeRank(props.message.from?.mode));
+		const beeRankClass = computed(() => rankClass(props.message.from?.mode));
 
 		// Hive Talk reply quote: the original message, when it is still loaded
 		const replyOriginal = computed(() => {
@@ -280,7 +286,7 @@ export default defineComponent({
 			onBeeTap,
 			beeHex,
 			beeLetter,
-			beeRankTag,
+			beeRankClass,
 			timeFormat,
 			messageTime,
 			messageTimeLocale,

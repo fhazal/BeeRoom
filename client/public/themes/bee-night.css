@@ -1465,15 +1465,6 @@ code,
 #chat .msg.bee-talk[data-type] .from::before { display: none !important; }
 #chat .msg.bee-talk[data-type="action"] .content { font-style: italic; }
 
-#chat .msg.bee-talk .bee-rank {
-	margin-left: 8px;
-	color: var(--bee-honey-text);
-	border: 1px solid var(--bee-line);
-	padding: 0 4px;
-	font: 600 10px/1.5 "JetBrains Mono", monospace;
-	letter-spacing: 0.04em;
-}
-
 #chat .msg.bee-talk .time {
 	grid-column: 3;
 	grid-row: 1;
@@ -2389,4 +2380,486 @@ code,
 #sidebar.bee-shell .bee-me-text small {
 	color: var(--bee-dim);
 	font-size: 12px;
+}
+
+/* ---------- Bee chat: header, pinned bar, Bubbles and IRC lines (Bee only) ----------
+   Chat.vue draws BeeChatHeader and BeePinned and adds .bee-bubbles or .bee-lines to #chat
+   only while a Bee theme is active; the classic themes keep the upstream header and lines. */
+:root {
+	--bee-bub: #1e1f23;
+	--bee-own: var(--bee-yellow);
+	--bee-on-own: #17130a;
+	--bee-on-own-dim: #4a3d16;
+	--i-pin: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 17v5'/><path d='M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/></svg>");
+	--i-bell: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/><path d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/></svg>");
+}
+
+/* header: name and mode chips, the topic under them (one line, a click shows it all) */
+#chat .header.bee-head {
+	height: auto;
+	min-height: 56px;
+	padding: 6px 8px 6px 12px;
+	gap: 2px;
+	line-height: normal;
+}
+
+#chat .bee-head .bee-head-t {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 0 6px 0 4px;
+}
+
+#chat .bee-head .bee-head-name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+#chat .bee-head .title {
+	flex: 0 1 auto;
+	min-width: 0;
+	padding-left: 0;
+	font: 700 17px/1.3 "Space Grotesk", Inter, sans-serif;
+}
+
+#chat .bee-head .bee-mode {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	height: 18px;
+	padding: 0 5px;
+	border: 1px solid var(--bee-line);
+	border-radius: 6px;
+	color: var(--bee-dim);
+	font: 600 10.5px/1 "JetBrains Mono", monospace;
+}
+
+#chat .bee-head .bee-mode-lock .bee-ico {
+	--ico: var(--i-lock);
+
+	width: 11px;
+	height: 11px;
+}
+
+#chat .bee-head .topic {
+	display: block;
+	flex: none;
+	min-width: 0;
+	margin: 1px 0 0;
+	overflow: hidden;
+	color: var(--bee-muted);
+	font-size: 13px;
+	line-height: 1.35;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	word-break: normal;
+	cursor: pointer;
+}
+
+#chat .bee-head .topic.bee-topic-open {
+	max-height: 40vh;
+	overflow-y: auto;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+#chat .bee-head .topic-container {
+	flex: none;
+	margin-top: 3px;
+	padding-left: 0;
+}
+
+#chat .bee-head .topic-input {
+	height: 30px;
+	border-color: var(--bee-line);
+	border-radius: 8px;
+	font-size: 13px;
+}
+#chat .bee-head .topic-container .save-topic { top: -2px; }
+
+/* Bubbles / IRC lines switch */
+#chat .bee-head .bee-seg {
+	flex: none;
+	display: inline-flex;
+	gap: 2px;
+	margin: 0 6px;
+	padding: 3px;
+	background: var(--bee-panel2);
+	border: 1px solid var(--bee-line);
+	border-radius: 10px;
+}
+
+#chat .bee-head .bee-seg button {
+	width: auto;
+	height: auto;
+	padding: 5px 10px;
+	border-radius: 7px;
+	color: var(--bee-muted);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+#chat .bee-head .bee-seg button::before { display: none; }
+#chat .bee-head .bee-seg button:not(.on):hover { color: var(--bee-text); }
+
+#chat .bee-head .bee-seg button.on {
+	background: var(--bee-own);
+	color: var(--bee-on-own);
+}
+
+/* round header buttons; "on" = the panel or bar it controls is showing */
+#chat .bee-head button { border-radius: 10px; }
+
+#chat .bee-head button.on {
+	background: var(--bee-tint);
+	color: var(--bee-honey-text);
+}
+#chat .bee-head .bee-pin-btn { --ico: var(--i-pin); }
+#chat .bee-head .mentions { --ico: var(--i-bell); }
+
+/* pinned bar under the header */
+#chat .bee-pinned {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 16px 0;
+	padding: 3px 5px 3px 12px;
+	background: var(--bee-panel2);
+	border: 1px solid var(--bee-line);
+	border-radius: 12px;
+	color: var(--bee-muted);
+	font-size: 13px;
+}
+
+#chat .bee-pinned > .bee-ico {
+	--ico: var(--i-pin);
+
+	flex: none;
+	width: 15px;
+	height: 15px;
+	color: var(--bee-honey-text);
+}
+
+#chat .bee-pinned button {
+	margin: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+#chat .bee-pinned .bee-pinned-text {
+	flex: 1;
+	min-width: 0;
+	padding: 4px 0;
+	overflow: hidden;
+	text-align: left;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#chat .bee-pinned .bee-pinned-label,
+#chat .bee-pinned .bee-pinned-text b {
+	color: var(--bee-text);
+	font-weight: 600;
+}
+
+/* the template drops the space between the label and the nick */
+#chat .bee-pinned .bee-pinned-label { margin-right: 0.3em; }
+
+#chat .bee-pinned .bee-pinned-count {
+	flex: none;
+	padding: 4px 6px;
+	border-radius: 8px;
+	color: var(--bee-dim);
+	font-size: 12px;
+}
+
+#chat .bee-pinned .bee-pinned-x {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border-radius: 8px;
+	color: var(--bee-dim);
+}
+
+#chat .bee-pinned .bee-pinned-x .bee-ico {
+	--ico: var(--i-x);
+
+	width: 14px;
+	height: 14px;
+}
+
+#chat .bee-pinned .bee-pinned-count:hover,
+#chat .bee-pinned .bee-pinned-x:hover {
+	background: var(--bee-hover);
+	color: var(--bee-text);
+}
+
+/* hover bar, popovers and reaction chips: rounded in both views */
+#chat .msg.bee-talk .bee-acts {
+	padding: 3px;
+	border-radius: 12px;
+	box-shadow: 0 6px 20px var(--bee-shadow);
+}
+#chat .bee-acts .bee-act { border-radius: 8px; }
+
+#chat .bee-acts .bee-pop {
+	overflow: hidden;
+	border-radius: 12px;
+}
+#chat .bee-act-pin .bee-ico { --ico: var(--i-pin); }
+#chat .msg.bee-talk .bee-chip { border-radius: 999px; }
+
+/* ----- Bubbles ----- */
+#chat.bee-bubbles .msg.bee-talk { padding: 2px 14px; }
+#chat.bee-bubbles .msg.bee-talk.bee-first { padding-top: 10px; }
+
+#chat.bee-bubbles .msg.bee-talk .bee-bub {
+	display: inline-block;
+	max-width: min(640px, 100%);
+	padding: 7px 12px;
+	border: 1px solid var(--bee-line);
+	border-radius: 16px 16px 16px 5px;
+	background: var(--bee-bub);
+	color: var(--bee-msg);
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+#chat.bee-bubbles .msg.bee-cont .bee-bub { border-top-left-radius: 5px; }
+#chat.bee-bubbles .msg.bee-talk.highlight .bee-bub { border-color: var(--bee-yellow); }
+#chat.bee-bubbles .msg.bee-talk .bee-reactions { margin-top: 5px; }
+
+/* nicks in their rank colour; members keep their own colour */
+#chat.bee-bubbles .msg.bee-talk .from:has(.bee-rk-owner) .user { color: var(--bee-rank-owner); }
+#chat.bee-bubbles .msg.bee-talk .from:has(.bee-rk-admin) .user { color: var(--bee-rank-admin); }
+#chat.bee-bubbles .msg.bee-talk .from:has(.bee-rk-op) .user { color: var(--bee-rank-op); }
+#chat.bee-bubbles .msg.bee-talk .from:has(.bee-rk-halfop) .user { color: var(--bee-rank-halfop); }
+#chat.bee-bubbles .msg.bee-talk .from:has(.bee-rk-voice) .user { color: var(--bee-rank-voice); }
+
+/* quote of a reply, inside the bubble */
+#chat.bee-bubbles .msg.bee-talk .bee-quote {
+	margin: 1px 0 5px;
+	padding: 2px 8px;
+	border-left: 3px solid var(--bee-yellow);
+	border-radius: 0 8px 8px 0;
+	background: rgb(127 127 127 / 8%);
+}
+
+/* your own messages: on the right, in honey, no avatar or nick */
+#chat.bee-bubbles .msg.bee-talk.self { grid-template-columns: minmax(0, 1fr); }
+#chat.bee-bubbles .msg.bee-talk.self .bee-hex { display: none; }
+
+/* the nick stays for copy and screen readers */
+#chat.bee-bubbles .msg.bee-talk.self > .from {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+#chat.bee-bubbles .msg.bee-talk.self .content {
+	grid-column: 1 / -1;
+	grid-row: 1;
+	text-align: right;
+}
+
+#chat.bee-bubbles .msg.bee-talk.self .bee-bub {
+	border-color: transparent;
+	border-radius: 16px 16px 5px;
+	background: var(--bee-own);
+	color: var(--bee-on-own);
+	text-align: left;
+}
+#chat.bee-bubbles .msg.bee-talk.self.bee-cont .bee-bub { border-top-right-radius: 5px; }
+
+#chat.bee-bubbles .msg.bee-talk.self .bee-bub a,
+#chat.bee-bubbles .msg.bee-talk.self .bee-bub .user,
+#chat.bee-bubbles .msg.bee-talk.self .bee-bub .inline-channel {
+	color: var(--bee-on-own);
+	text-decoration: underline;
+}
+
+#chat.bee-bubbles .msg.bee-talk.self .bee-quote {
+	border-left-color: var(--bee-on-own);
+	background: rgb(0 0 0 / 7%);
+	color: var(--bee-on-own-dim);
+}
+
+#chat.bee-bubbles .msg.bee-talk.self .bee-quote:hover,
+#chat.bee-bubbles .msg.bee-talk.self .bee-quote-nick { color: var(--bee-on-own); }
+#chat.bee-bubbles .msg.bee-talk.self .bee-reactions { justify-content: flex-end; }
+#chat.bee-bubbles .msg.bee-talk.self .preview { justify-content: flex-end; }
+
+#chat.bee-bubbles .msg.bee-talk.self > .time {
+	position: absolute;
+	left: 0;
+	top: 3px;
+	width: 52px;
+	padding: 0;
+	text-align: center;
+	visibility: hidden;
+}
+#chat.bee-bubbles .msg.bee-talk.self:hover > .time { visibility: visible; }
+
+#chat.bee-bubbles .msg.bee-talk.self > .bee-acts {
+	right: auto;
+	left: 52px;
+}
+
+#chat.bee-bubbles .msg.bee-talk.self > .bee-acts .bee-pop {
+	right: auto;
+	left: -1px;
+}
+
+/* ----- IRC lines (HexChat style): time, rank + nick on the right, text ----- */
+#chat.bee-lines .messages .msg.bee-talk,
+#chat.bee-lines .messages > .msg:not([data-type="condensed"]),
+#chat.bee-lines .messages > .msg[data-type="condensed"] > .condensed-summary,
+#chat.bee-lines .messages > .msg[data-type="condensed"] > .msg {
+	display: grid;
+	grid-template-columns: 48px 128px minmax(0, 1fr);
+	column-gap: 10px;
+	align-items: baseline;
+	padding: 2px 14px;
+	border-radius: 6px;
+}
+#chat.bee-lines .messages > .msg[data-type="condensed"] { padding: 0; }
+
+/* a closed group keeps its rows hidden (the grid rule above outranks upstream's) */
+#chat.bee-lines .messages > .msg.closed[data-type="condensed"] > .msg { display: none; }
+#chat.bee-lines .msg .bee-hex { display: none; }
+
+#chat.bee-lines .messages .msg > .time {
+	position: static;
+	grid-column: 1;
+	grid-row: 1;
+	width: auto;
+	padding: 0;
+	text-align: left;
+	visibility: visible;
+	font-size: 12px;
+}
+#chat.bee-lines .messages .condensed-summary > .time { visibility: hidden; }
+
+/* system lines and the rows of an open group show their time too, icon on the nick side */
+#chat.bee-lines .messages > .msg:not(.bee-talk):not([data-type="condensed"]) > .time,
+#chat.bee-lines .messages > .msg[data-type="condensed"] > .msg > .time {
+	position: static;
+	width: auto;
+	text-align: left;
+	visibility: visible;
+}
+
+#chat.bee-lines .messages > .msg:not(.bee-talk):not([data-type="condensed"]) > .from,
+#chat.bee-lines .messages > .msg[data-type="condensed"] > .condensed-summary > .from,
+#chat.bee-lines .messages > .msg[data-type="condensed"] > .msg > .from {
+	padding: 0;
+	text-align: right;
+}
+
+#chat.bee-lines .messages .msg > .from,
+#chat.bee-lines .messages .condensed-summary > .from {
+	display: block;
+	grid-column: 2;
+	grid-row: 1;
+	width: auto;
+	min-width: 0;
+	padding: 0;
+	overflow: hidden;
+	text-align: right;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#chat.bee-lines .messages .msg > .content,
+#chat.bee-lines .messages .condensed-summary > .content {
+	grid-column: 3;
+	grid-row: 1;
+	min-width: 0;
+	padding: 0;
+	border-left: 0;
+}
+
+/* a mention keeps the inset yellow bar only: no upstream 5px border pushing the row sideways */
+#chat .chat-view[data-type="channel"] .messages > .msg.highlight { border-left: 0; }
+#chat .chat-view[data-type="channel"] .messages > .msg.highlight > .time { padding-left: 0; }
+#chat .chat-view[data-type="channel"] .messages > .msg.highlight > .content { border-left: 0; }
+
+#chat.bee-lines .msg.bee-talk.self { background: var(--bee-tint); }
+#chat.bee-lines .msg.bee-talk.self .content { color: var(--bee-msg); }
+
+/* a reply shows as "↪ Rafiq:" before the text; reactions stay small chips */
+#chat.bee-lines .msg.bee-talk .bee-quote {
+	display: inline;
+	margin: 0 0.35em 0 0;
+	padding: 0;
+	border: 0;
+	color: var(--bee-muted);
+}
+#chat.bee-lines .msg.bee-talk .bee-quote::before { content: "↪ "; }
+#chat.bee-lines .msg.bee-talk .bee-quote-nick { color: inherit; }
+#chat.bee-lines .msg.bee-talk .bee-quote-text { display: none; }
+#chat.bee-lines .msg.bee-talk .bee-reactions { margin: 3px 0 1px; }
+
+#chat.bee-lines .msg.bee-talk .bee-chip {
+	padding: 0 6px;
+	font-size: 11.5px;
+	line-height: 18px;
+}
+
+/* the logo, when the rail (its usual home) is hidden: one locked network */
+#sidebar.bee-shell .bee-brand {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 16px 16px 4px;
+	color: var(--bee-text);
+	font: 700 18px/1 "Space Grotesk", Inter, sans-serif;
+}
+
+#sidebar.bee-shell .bee-brand img {
+	flex: none;
+	width: 30px;
+	height: 30px;
+}
+
+/* the jump-to-newest button sits left of the (wider) people list, not on top of it */
+@media (min-width: 769px) {
+	.userlist-open #chat .chat-view[data-type="channel"] .scroll-down {
+		right: calc(var(--bee-people-width) + 16px);
+	}
+}
+
+/* phones: the switch makes way for the room name */
+@media (max-width: 768px) {
+	#chat .bee-head .bee-seg { display: none; }
+}
+
+@media (max-width: 479px) {
+	#chat.bee-lines .messages .msg.bee-talk,
+	#chat.bee-lines .messages > .msg:not([data-type="condensed"]),
+	#chat.bee-lines .messages > .msg[data-type="condensed"] > .condensed-summary,
+	#chat.bee-lines .messages > .msg[data-type="condensed"] > .msg {
+		grid-template-columns: 38px 92px minmax(0, 1fr);
+		column-gap: 6px;
+		padding: 2px 8px;
+	}
+	#chat.bee-lines .messages .msg > .time { font-size: 11px; }
+
+	/* upstream gives a mention 5px here; keep the row's own side padding */
+	#chat .chat-view[data-type="channel"] .messages > .msg.bee-talk.highlight { padding-left: 14px; }
+	#chat.bee-lines .chat-view[data-type="channel"] .messages > .msg.highlight { padding-left: 8px; }
 }

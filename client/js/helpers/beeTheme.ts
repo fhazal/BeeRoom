@@ -29,17 +29,6 @@ export const beeInitial = (nick: string) => {
 	return first.toUpperCase();
 };
 
-const ranks: Record<string, string> = {
-	"~": "OWNER",
-	"&": "ADMIN",
-	"!": "ADMIN",
-	"@": "OP",
-	"%": "HALFOP",
-	"+": "VOICE",
-};
-
-export const beeRank = (mode?: string) => (mode && ranks[mode]) || "";
-
 // Grouping window: lines from the same person within this time stack together.
 export const BEE_GROUP_MS = 5 * 60 * 1000;
 

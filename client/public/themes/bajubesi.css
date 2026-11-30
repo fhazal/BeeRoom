@@ -28,6 +28,9 @@
 	--bee-tint: #d41e271a;
 	--bee-hover: #ffffff08;
 	--bee-msg: #dfe2e8;
+	--bee-bub: #23262e;
+	--bee-on-own: #fff;
+	--bee-on-own-dim: #ffe5e6;
 	--bee-shadow: #0009;
 	--bee-scroll: #2f333d;
 	--bee-red: #ff7a7f;
@@ -54,6 +57,9 @@
 	--bee-tint: #d41e271a;
 	--bee-hover: #0000000a;
 	--bee-msg: #2a2d34;
+	--bee-bub: #fff;
+	--bee-on-own: #fff;
+	--bee-on-own-dim: #ffe5e6;
 	--bee-shadow: #15171c26;
 	--bee-scroll: #c9cdd5;
 	--bee-green: #2d7a3e;
@@ -96,6 +102,9 @@
 		--bee-tint: #d41e271a;
 		--bee-hover: #0000000a;
 		--bee-msg: #2a2d34;
+		--bee-bub: #fff;
+		--bee-on-own: #fff;
+		--bee-on-own-dim: #ffe5e6;
 		--bee-shadow: #15171c26;
 		--bee-scroll: #c9cdd5;
 		--bee-green: #2d7a3e;

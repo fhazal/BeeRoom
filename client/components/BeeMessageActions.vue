@@ -1,5 +1,5 @@
 <template>
-	<!-- Hive Talk (Bee themes): Reply, React, More on hover (tap on touch screens) -->
+	<!-- Hive Talk (Bee themes): Reply, React, Pin, More on hover (tap on touch screens) -->
 	<div ref="root" :class="['bee-acts', {open: isOpen}]" @click.stop>
 		<button
 			v-if="canTag"
@@ -19,6 +19,17 @@
 			title="React"
 			:aria-expanded="menu === 'react'"
 			@click="toggleMenu('react')"
+		>
+			<span class="bee-ico" aria-hidden="true"></span>
+		</button>
+		<button
+			v-if="canPin"
+			type="button"
+			:class="['bee-act', 'bee-act-pin', {active: pinned}]"
+			:aria-label="pinned ? 'Unpin' : 'Pin'"
+			:title="pinned ? 'Unpin' : 'Pin'"
+			:aria-pressed="pinned"
+			@click="togglePin"
 		>
 			<span class="bee-ico" aria-hidden="true"></span>
 		</button>
@@ -71,6 +82,7 @@ import {switchToChannel} from "../js/router";
 import {cleanIrcMessage} from "../../shared/irc";
 import {BEE_REACTIONS, hasReacted} from "../../shared/beeTags";
 import {beeOpen, beeShortText, canBeeTag, closeBeeBar} from "../js/helpers/beeMessage";
+import {beePinsShown, useBeePins} from "../js/helpers/beeChat";
 import type {ClientChan, ClientMessage, ClientNetwork} from "../js/types";
 
 export default defineComponent({
@@ -90,6 +102,20 @@ export default defineComponent({
 		const canQuery = computed(
 			() => !!props.channel && !props.message.self && !!props.message.from?.nick
 		);
+
+		// Pins stay in this browser, so they work without message tags
+		const pins = useBeePins(
+			() => props.network,
+			() => props.channel
+		);
+		const canPin = computed(() => !!pins.room.value && !!props.message.text);
+		const pinned = computed(() => pins.isPinned(props.message));
+
+		const togglePin = () => {
+			closeBeeBar();
+			pins.toggle(props.message);
+			beePinsShown.value = true;
+		};
 
 		const isMine = (emoji: string) =>
 			hasReacted(props.message.reactions, emoji, props.network.nick);
@@ -207,6 +233,9 @@ export default defineComponent({
 			menu,
 			canTag,
 			canQuery,
+			canPin,
+			pinned,
+			togglePin,
 			reactions: BEE_REACTIONS,
 			isMine,
 			toggleMenu,

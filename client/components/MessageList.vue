@@ -71,6 +71,7 @@ import MessageCondensed from "./MessageCondensed.vue";
 import DateMarker from "./DateMarker.vue";
 import BeeWelcome from "./BeeWelcome.vue";
 import {useBeeTheme, BEE_GROUP_MS} from "../js/helpers/beeTheme";
+import {useBeeView} from "../js/helpers/beeChat";
 import {
 	computed,
 	defineComponent,
@@ -289,6 +290,7 @@ export default defineComponent({
 		};
 
 		const isBee = useBeeTheme();
+		const beeView = useBeeView();
 
 		// Hive Talk (Bee themes only): "first" starts a group (hex avatar + nick),
 		// "cont" stacks under it. Only messages and actions group; anything else,
@@ -308,7 +310,9 @@ export default defineComponent({
 
 			const prev = condensedMessages.value[id - 1] as ClientMessage | undefined;
 
+			// IRC lines: every line shows its nick
 			if (
+				beeView.value === "lines" ||
 				!prev ||
 				!isTalk(prev) ||
 				prev.from?.nick !== message.from.nick ||

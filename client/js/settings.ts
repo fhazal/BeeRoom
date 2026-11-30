@@ -134,6 +134,10 @@ const defaultConfig = {
 	beeShareTyping: {
 		default: true,
 	},
+	// BeeRoom: "bubbles" or "lines"; empty follows the theme (Night bubbles, Day lines)
+	beeView: {
+		default: "",
+	},
 	userStyles: {
 		default: "",
 		apply(store: TypedStore, value: string) {

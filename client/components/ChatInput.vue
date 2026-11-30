@@ -145,7 +145,9 @@ export default defineComponent({
 
 		const getInputPlaceholder = (channel: ClientChan) => {
 			if (channel.type === ChanType.CHANNEL || channel.type === ChanType.QUERY) {
-				return `Write to ${channel.name}`;
+				return isBee.value
+					? `Message ${channel.name} — / for commands, @ for people`
+					: `Write to ${channel.name}`;
 			}
 
 			return "";

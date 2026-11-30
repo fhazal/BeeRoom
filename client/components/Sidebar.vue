@@ -5,6 +5,11 @@
 		:class="{'bee-shell': isBee, 'bee-norail': isBee && !showRail}"
 	>
 		<BeeRail v-if="isBee && showRail" />
+		<!-- without the rail the logo has no other place -->
+		<div v-if="isBee && !showRail" class="bee-brand">
+			<img src="img/logo-transparent-bg.svg" alt="" />
+			<span>BeeRoom</span>
+		</div>
 		<BeeNetHead v-if="isBee" />
 		<div class="scrollable-area">
 			<div class="logo-container">
