@@ -1,6 +1,8 @@
+import fs from "fs";
+import path from "path";
 import {expect} from "vitest";
-import Config from "../../server/config";
-import {injectServerConfig} from "../../server/plugins/html-config";
+import Config, {ConfigType} from "../../server/config";
+import {brandManifest, configuredBrand, injectServerConfig} from "../../server/plugins/html-config";
 
 describe("injectServerConfig scheme", () => {
 	const html = '<html lang="en"><head></head><body></body></html>';
@@ -26,5 +28,77 @@ describe("injectServerConfig scheme", () => {
 		const out = injectServerConfig(html, '"><script>');
 		expect(out).to.not.contain("data-scheme");
 		expect(out).to.not.contain("<script>");
+	});
+});
+
+describe("injectServerConfig brand", () => {
+	const page = fs.readFileSync(path.join(__dirname, "..", "..", "client", "index.html"), "utf-8");
+	let saved: ConfigType["brand"];
+
+	beforeEach(() => {
+		saved = Config.values.brand;
+	});
+
+	afterEach(() => {
+		Config.values.brand = saved;
+	});
+
+	it("leaves the page as BeeRoom when no brand is set", () => {
+		Config.values.brand = null;
+		const out = injectServerConfig(page);
+		expect(out).to.not.contain("data-brand");
+		expect(out).to.contain("<title>BeeRoom</title>");
+		expect(out).to.contain('href="favicon.ico"');
+		expect(out).to.contain('src="img/logo-vertical-transparent-bg.svg"');
+		expect(out).to.contain('color="#F5B800"');
+		expect(out).to.contain("<p>BeeRoom requires");
+		expect(out).to.not.contain("img/skinroom/");
+	});
+
+	it("puts the brand's name and logo in the page", () => {
+		Config.values.brand = {name: "SkinRoom", logo: "skinroom", color: "#C4161C"};
+		const out = injectServerConfig(page);
+		expect(out).to.contain(' data-brand="SkinRoom" data-brand-logo="skinroom">');
+		expect(out).to.contain("<title>SkinRoom</title>");
+		expect(out).to.contain('<meta name="application-name" content="SkinRoom"');
+		expect(out).to.contain("<p>SkinRoom requires");
+		expect(out).to.contain('href="img/skinroom/favicon.ico"');
+		expect(out).to.contain('data-other="img/skinroom/favicon-alerted.ico"');
+		expect(out).to.contain('href="img/skinroom/icon-black-transparent-bg.svg" color="#C4161C"');
+		expect(out).to.contain('href="img/skinroom/logo-grey-bg-180x180px.png"');
+		expect(out).to.contain('content="img/skinroom/logo-grey-bg-152x152px.png"');
+		expect(out).to.contain('src="img/skinroom/logo-vertical-transparent-bg-inverted.svg"');
+		expect(out).to.not.match(/"img\/(?!skinroom\/)/);
+		expect(out).to.not.contain("BeeRoom");
+	});
+
+	it("drops an unsafe logo folder or colour and escapes the name", () => {
+		Config.values.brand = {name: 'A"<b>Room', logo: "../x", color: "red;"};
+		const out = injectServerConfig(page);
+		expect(out).to.contain('data-brand="A&quot;&lt;b>Room"');
+		expect(out).to.not.contain("data-brand-logo");
+		expect(out).to.contain('href="favicon.ico"');
+		expect(out).to.contain('color="#F5B800"');
+		expect(out).to.contain("<title>A&quot;&lt;b>Room</title>");
+	});
+
+	it("treats an empty name as no brand", () => {
+		Config.values.brand = {name: "  ", logo: "skinroom"};
+		expect(configuredBrand()).to.equal(null);
+	});
+
+	it("brands the web app manifest", () => {
+		const json = fs.readFileSync(
+			path.join(__dirname, "..", "..", "client", "public", "thelounge.webmanifest"),
+			"utf-8"
+		);
+		const out = JSON.parse(brandManifest(json, {name: "SkinRoom", logo: "skinroom"}));
+		expect(out.name).to.equal("SkinRoom");
+		expect(out.short_name).to.equal("SkinRoom");
+		expect(out.icons.length).to.be.greaterThan(0);
+
+		for (const icon of out.icons) {
+			expect(icon.src.startsWith("img/skinroom/")).to.equal(true);
+		}
 	});
 });
