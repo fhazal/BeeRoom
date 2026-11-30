@@ -49,6 +49,11 @@
 
 /* ---------- Light: forced by the parent page, or the device when nothing is forced ---------- */
 :root[data-scheme="light"] {
+	--bee-irc-fg1: #000;
+	--bee-irc-fg2: #001f3f;
+	--bee-irc-fg5: #85144b;
+	--bee-irc-fg12: #0074d9;
+
 	color-scheme: light;
 
 	--bee-bg: #f3f4f7;
@@ -108,6 +113,11 @@
 
 @media (prefers-color-scheme: light) {
 	:root:not([data-scheme="dark"]) {
+		--bee-irc-fg1: #000;
+		--bee-irc-fg2: #001f3f;
+		--bee-irc-fg5: #85144b;
+		--bee-irc-fg12: #0074d9;
+
 		color-scheme: light;
 
 		--bee-bg: #f3f4f7;

@@ -35,6 +35,13 @@
 	--bee-muted: #999a9f;
 	--bee-dim: #8a8b91;
 
+	/* IRC colours 1, 2, 5 and 12 are dark and vanish on dark panels: lighter here,
+	   the originals come back in the light themes. */
+	--bee-irc-fg1: #9a9ca3;
+	--bee-irc-fg2: #6ea8ff;
+	--bee-irc-fg5: #e969a7;
+	--bee-irc-fg12: #50a8ff;
+
 	/* The Bee token set. Every Bee theme (bee-light.css, bajubesi.css, bee-glass.css)
 	   sets these same names; Bee components use only tokens, no colours of their own.
 	   yellow = the accent FILL (bars, buttons, badges); honey-text = the accent as TEXT;
@@ -2959,3 +2966,9 @@ code,
 	#chat .chat-view[data-type="channel"] .messages > .msg.bee-talk.highlight { padding-left: 14px; }
 	#chat.bee-lines .chat-view[data-type="channel"] .messages > .msg.highlight { padding-left: 8px; }
 }
+
+/* Readable IRC colours (values per theme, see --bee-irc-fg* above) */
+.irc-fg1 { color: var(--bee-irc-fg1); }
+.irc-fg2 { color: var(--bee-irc-fg2); }
+.irc-fg5 { color: var(--bee-irc-fg5); }
+.irc-fg12 { color: var(--bee-irc-fg12); }

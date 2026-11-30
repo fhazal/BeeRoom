@@ -4,6 +4,11 @@
    imported before it. Yellow stays a fill/bar colour; yellow TEXT uses the
    darker honey (--bee-honey-text) so it reads on paper (5.6:1). */
 :root:root {
+	--bee-irc-fg1: #000;
+	--bee-irc-fg2: #001f3f;
+	--bee-irc-fg5: #85144b;
+	--bee-irc-fg12: #0074d9;
+
 	color-scheme: light;
 
 	--bee-bg: #faf8f2;
