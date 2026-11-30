@@ -160,6 +160,22 @@ body { background: var(--bee-bg); }
 	}
 }
 
+/* Settings menu: the blur on the chat panel makes the panel, not the page, the box the
+   fixed menu is placed in, so 50% is half the panel. From there this keeps upstream's
+   gap to the settings column, whatever the sidebar width. Without blur (no support, or
+   less transparency) the page is the box again and the Bee shell rule applies. */
+@supports (backdrop-filter: blur(1px)) {
+	@media screen and (min-width: 1205px) {
+		#viewport:has(#sidebar.bee-shell) #settings .settings-menu { margin-left: calc(50% - 400px); }
+	}
+}
+
+@media screen and (min-width: 1205px) and (prefers-reduced-transparency: reduce) {
+	#viewport:has(#sidebar.bee-shell) #settings .settings-menu {
+		margin-left: calc(50% - 510px - (var(--bee-rail-width) + var(--bee-shell-side) - 220px) / 2);
+	}
+}
+
 /* ---------- Phones: full-bleed panels; the people drawer is its own glass ---------- */
 @media (max-width: 768px) {
 	#chat .userlist.bee-people {

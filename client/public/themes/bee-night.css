@@ -1922,6 +1922,24 @@ code,
 	#sidebar.bee-shell { position: relative; }
 }
 
+/* Settings menu: upstream places the fixed menu for a 220px sidebar, so next to the
+   wider Bee shell it ran into the settings column. Move it left by half the extra
+   width, and drop it above the column 116px sooner (upstream: 1088px). Only with the
+   shell: Mocha keeps a 248px sidebar, where the upstream rule still fits. */
+#viewport:has(#sidebar.bee-shell) #settings .settings-menu {
+	margin-left: calc(50% - 510px - (var(--bee-rail-width) + var(--bee-shell-side) - 220px) / 2);
+}
+
+@media screen and (max-width: 1204px) {
+	#viewport:has(#sidebar.bee-shell) #settings .settings-menu {
+		position: static;
+		width: min(480px, 100%);
+		align-self: center;
+		margin: 0 auto;
+		padding: 0 15px;
+	}
+}
+
 /* phone: rail and rooms are one full screen, the rooms list. Picking a room opens it
    (the router closes the sidebar on phones); the back arrow in the room header and a
    swipe right (upstream's sidebar swipe) come back here. */
