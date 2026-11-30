@@ -157,7 +157,7 @@ function jumpToChannel(targetChannel: ClientChan) {
 	switchToChannel(targetChannel);
 
 	const element = document.querySelector(
-		`#sidebar .channel-list-item[aria-controls="#chan-${targetChannel.id}"]`
+		`#sidebar :is(.channel-list-item, .bee-ch)[aria-controls="#chan-${targetChannel.id}"]`
 	);
 
 	if (element) {

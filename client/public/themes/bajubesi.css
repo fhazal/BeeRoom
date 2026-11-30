@@ -139,7 +139,10 @@ button { font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
 #chat .userlist .user-mode-title,
 .bee-welcome-card h2,
 .btn,
-.bee-hex { font-family: "Chakra Petch", "Atkinson Hyperlegible", sans-serif; }
+.bee-hex,
+#sidebar.bee-shell .bee-net-hex,
+#sidebar.bee-shell .bee-nethead-name,
+#sidebar.bee-shell .bee-grp { font-family: "Chakra Petch", "Atkinson Hyperlegible", sans-serif; }
 
 #sidebar .logo-container::after { content: "BajuBesi Chat"; }
 
@@ -172,3 +175,9 @@ button { font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
 #chat .msg[data-type="action"] .from,
 #chat .msg[data-type="action"] .content,
 #chat .msg[data-type="action"] .user { color: var(--bee-honey-text); }
+
+/* Bee shell: white on the red unread badges and your hex; unread network letters in light red */
+:root {
+	--bee-badge-ink: #fff;
+	--bee-rail-hex-unread: #ff6b71;
+}

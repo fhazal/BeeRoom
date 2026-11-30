@@ -1,5 +1,11 @@
 <template>
-	<aside id="sidebar" ref="sidebar">
+	<aside
+		id="sidebar"
+		ref="sidebar"
+		:class="{'bee-shell': isBee, 'bee-norail': isBee && !showRail}"
+	>
+		<BeeRail v-if="isBee && showRail" />
+		<BeeNetHead v-if="isBee" />
 		<div class="scrollable-area">
 			<div class="logo-container">
 				<img
@@ -30,12 +36,13 @@
 			<NetworkList />
 		</div>
 		<footer id="footer">
+			<BeeMe v-if="isBee" />
 			<span
 				v-if="
 					!(
 						store.state.serverConfiguration?.lockNetwork &&
 						store.state.serverConfiguration?.public
-					)
+					) && !(isBee && showRail)
 				"
 				class="tooltipped tooltipped-n tooltipped-no-touch"
 				aria-label="Connect to network"
@@ -100,11 +107,19 @@ import {defineComponent, nextTick, onMounted, onUnmounted, PropType, ref} from "
 import {useRoute} from "vue-router";
 import {useStore} from "../js/store";
 import NetworkList from "./NetworkList.vue";
+import BeeRail from "./BeeRail.vue";
+import BeeNetHead from "./BeeNetHead.vue";
+import BeeMe from "./BeeMe.vue";
+import {useBeeTheme} from "../js/helpers/beeTheme";
+import {useBeeShell} from "../js/helpers/useBeeShell";
 
 export default defineComponent({
 	name: "Sidebar",
 	components: {
 		NetworkList,
+		BeeRail,
+		BeeNetHead,
+		BeeMe,
 	},
 	props: {
 		overlay: {type: Object as PropType<HTMLElement | null>, required: true},
@@ -114,6 +129,8 @@ export default defineComponent({
 
 		const store = useStore();
 		const route = useRoute();
+		const isBee = useBeeTheme();
+		const {showRail} = useBeeShell();
 
 		const touchStartPos = ref<Touch | null>();
 		const touchCurPos = ref<Touch | null>();
@@ -269,6 +286,8 @@ export default defineComponent({
 			onTouchMove,
 			onTouchEnd,
 			isPublic,
+			isBee,
+			showRail,
 		};
 	},
 });

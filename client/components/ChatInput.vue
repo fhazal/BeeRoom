@@ -286,6 +286,11 @@ export default defineComponent({
 					return;
 				}
 
+				// Bee shell: Ctrl K on an empty line opens "Jump to…" instead
+				if (key === "mod+k" && isBee.value && !(e.target as HTMLTextAreaElement).value) {
+					return true;
+				}
+
 				wrapCursor(
 					e.target as HTMLTextAreaElement,
 					modifier,

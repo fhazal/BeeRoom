@@ -27,6 +27,7 @@
 				@keydown.escape="deactivateSearch"
 				@focus="activateSearch"
 			/>
+			<kbd v-if="isBee" class="bee-kbd" aria-hidden="true">{{ jumpKey }}</kbd>
 		</div>
 		<div v-if="searchText" class="jump-to-results">
 			<div v-if="results.length">
@@ -54,6 +55,7 @@
 			</div>
 			<div v-else class="no-results">No results found.</div>
 		</div>
+		<BeeNetworkPanel v-else-if="isBee" />
 		<Draggable
 			v-else
 			:list="store.state.networks"
@@ -223,10 +225,14 @@ import {ClientChan, NetChan} from "../js/types";
 import {useStore} from "../js/store";
 import {switchToChannel} from "../js/router";
 import Sortable from "sortablejs";
+import BeeNetworkPanel from "./BeeNetworkPanel.vue";
+import {useBeeTheme} from "../js/helpers/beeTheme";
+import {beeJumpKey} from "../js/helpers/beeShell";
 
 export default defineComponent({
 	name: "NetworkList",
 	components: {
+		BeeNetworkPanel,
 		JoinChannel,
 		NetworkLobby,
 		Channel,
@@ -234,6 +240,8 @@ export default defineComponent({
 	},
 	setup() {
 		const store = useStore();
+		const isBee = useBeeTheme();
+		const jumpKey = beeJumpKey(navigator.platform);
 		const searchText = ref("");
 		const activeSearchItem = ref<ClientChan | null>();
 		// Number of milliseconds a touch has to last to be considered long
@@ -536,12 +544,15 @@ export default defineComponent({
 			Mousetrap.bind("alt+shift+right", expandNetwork);
 			Mousetrap.bind("alt+shift+left", collapseNetwork);
 			Mousetrap.bind("alt+j", toggleSearch);
+			// Bee shell: Ctrl K (Cmd K on a Mac) opens "Jump to…" too
+			Mousetrap.bind("mod+k", (e) => (isBee.value ? toggleSearch(e) : true));
 		});
 
 		onBeforeUnmount(() => {
 			Mousetrap.unbind("alt+shift+right");
 			Mousetrap.unbind("alt+shift+left");
 			Mousetrap.unbind("alt+j");
+			Mousetrap.unbind("mod+k");
 		});
 
 		const networkContainerRef = ref<HTMLDivElement>();
@@ -549,6 +560,8 @@ export default defineComponent({
 
 		return {
 			store,
+			isBee,
+			jumpKey,
 			networklist,
 			searchInput,
 			searchText,
