@@ -1,6 +1,6 @@
 import {SharedMention} from "./mention";
 import {ChanState, SharedChan} from "./chan";
-import {SharedNetwork, SharedServerOptions} from "./network";
+import {SharedBeeNetInfo, SharedNetwork, SharedServerOptions} from "./network";
 import {SharedMsg, LinkPreview, SharedReaction} from "./msg";
 import {SharedUser} from "./user";
 import {SharedChangelogData} from "./changelog";
@@ -91,6 +91,7 @@ interface ServerToClientEvents {
 	"msg:react": EventHandler<{chan: number; id: number; reactions: SharedReaction[]}>;
 	"bee:whois": EventHandler<{network: string; whois: BeeWhoisData}>;
 	"bee:typing": EventHandler<{chan: number; nick: string; state: BeeTypingState}>;
+	"bee:netinfo": EventHandler<{network: string; info: SharedBeeNetInfo}>;
 	msg: EventHandler<{msg: SharedMsg; chan: number; highlight?: number; unread?: number}>;
 
 	init: EventHandler<{active: number; networks: SharedNetwork[]; token?: string}>;

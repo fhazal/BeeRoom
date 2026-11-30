@@ -12,6 +12,7 @@ import Client from "../client";
 import {MessageType} from "../../shared/types/msg";
 import {ChanType} from "../../shared/types/chan";
 import {SharedNetwork} from "../../shared/types/network";
+import {getBeeNetInfo} from "../plugins/beeNetInfo";
 
 type NetworkIrcOptions = {
 	host: string;
@@ -523,6 +524,7 @@ class Network {
 			channels: this.channels.map((channel) =>
 				channel.getFilteredClone(lastActiveChannel, lastMessage)
 			),
+			bee: getBeeNetInfo(this),
 		};
 	}
 

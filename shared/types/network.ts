@@ -28,6 +28,15 @@ export type SharedNetworkStatus = {
 	messageTags?: boolean;
 };
 
+// BeeRoom shell: what the network header and the "me" footer show
+export type SharedBeeNetInfo = {
+	server: string; // server name from the welcome line, "" until connected
+	tls: boolean;
+	lag: number | null; // milliseconds, from our last PING
+	account: string | null; // services account we are identified to
+	modes: string; // our user modes, like "iwx"
+};
+
 export type SharedNetwork = {
 	uuid: string;
 	name: string;
@@ -35,4 +44,5 @@ export type SharedNetwork = {
 	serverOptions: SharedServerOptions;
 	status: SharedNetworkStatus;
 	channels: SharedNetworkChan[];
+	bee?: SharedBeeNetInfo;
 };
