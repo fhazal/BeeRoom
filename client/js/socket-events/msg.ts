@@ -5,6 +5,7 @@ import {switchToChannel} from "../router";
 import {ClientChan, NetChan, ClientMessage} from "../types";
 import {SharedMsg, MessageType} from "../../../shared/types/msg";
 import {ChanType} from "../../../shared/types/chan";
+import {brandImg} from "../helpers/brand";
 import popSrc from "../../audio/pop.wav?url";
 
 let pop;
@@ -167,6 +168,10 @@ function notifyMessage(
 									timestamp: timestamp,
 									title: title,
 									body: body,
+									badge: brandImg(
+										"icon-alerted-black-transparent-bg-72x72px.png"
+									),
+									icon: brandImg("icon-alerted-grey-bg-192x192px.png"),
 								});
 							})
 							.catch(() => {
@@ -175,8 +180,8 @@ function notifyMessage(
 					} else {
 						const notify = new Notification(title, {
 							tag: `chan-${targetId}`,
-							badge: "img/icon-alerted-black-transparent-bg-72x72px.png",
-							icon: "img/icon-alerted-grey-bg-192x192px.png",
+							badge: brandImg("icon-alerted-black-transparent-bg-72x72px.png"),
+							icon: brandImg("icon-alerted-grey-bg-192x192px.png"),
 							body: body,
 							timestamp: timestamp,
 						});

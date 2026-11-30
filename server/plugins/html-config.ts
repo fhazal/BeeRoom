@@ -29,6 +29,21 @@ export function configuredBrand(): {name: string; logo: string; color: string} |
 	return {name: brand.name.trim(), logo, color};
 }
 
+// The push notification icons from the brand's logo folder; empty for BeeRoom, so
+// the service worker keeps its own icons.
+export function brandPushIcons(): {badge?: string; icon?: string} {
+	const brand = configuredBrand();
+
+	if (!brand || !brand.logo) {
+		return {};
+	}
+
+	return {
+		badge: `img/${brand.logo}/icon-alerted-black-transparent-bg-72x72px.png`,
+		icon: `img/${brand.logo}/icon-alerted-grey-bg-192x192px.png`,
+	};
+}
+
 // index.html with the brand's name and logo in place of BeeRoom's.
 function applyBrand(html: string, brand: {name: string; logo: string; color: string}): string {
 	const name = escapeAttr(brand.name);

@@ -24,6 +24,7 @@ import {
 	allowedFrameAncestors,
 	brandManifest,
 	configuredBrand,
+	brandPushIcons,
 } from "./plugins/html-config";
 
 import themes from "./plugins/packages/themes";
@@ -738,8 +739,9 @@ function initializeClient(
 				client.manager.webPush.pushSingle(client, registration, {
 					type: "notification",
 					timestamp: Date.now(),
-					title: "BeeRoom",
+					title: configuredBrand()?.name || "BeeRoom",
 					body: "🚀 Push notifications have been enabled",
+					...brandPushIcons(),
 				});
 			}
 		});

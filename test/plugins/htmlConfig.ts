@@ -2,7 +2,12 @@ import fs from "fs";
 import path from "path";
 import {expect} from "vitest";
 import Config, {ConfigType} from "../../server/config";
-import {brandManifest, configuredBrand, injectServerConfig} from "../../server/plugins/html-config";
+import {
+	brandManifest,
+	brandPushIcons,
+	configuredBrand,
+	injectServerConfig,
+} from "../../server/plugins/html-config";
 
 describe("injectServerConfig scheme", () => {
 	const html = '<html lang="en"><head></head><body></body></html>';
@@ -85,6 +90,19 @@ describe("injectServerConfig brand", () => {
 	it("treats an empty name as no brand", () => {
 		Config.values.brand = {name: "  ", logo: "skinroom"};
 		expect(configuredBrand()).to.equal(null);
+	});
+
+	it("has no push icons without a brand, so the service worker keeps its own", () => {
+		Config.values.brand = null;
+		expect(brandPushIcons()).to.deep.equal({});
+	});
+
+	it("takes the push icons from the brand's logo folder", () => {
+		Config.values.brand = {name: "SkinRoom", logo: "skinroom", color: ""};
+		expect(brandPushIcons()).to.deep.equal({
+			badge: "img/skinroom/icon-alerted-black-transparent-bg-72x72px.png",
+			icon: "img/skinroom/icon-alerted-grey-bg-192x192px.png",
+		});
 	});
 
 	it("brands the web app manifest", () => {

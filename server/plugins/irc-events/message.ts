@@ -8,6 +8,7 @@ import {MessageType} from "../../../shared/types/msg";
 import {ChanType} from "../../../shared/types/chan";
 import {MessageEventArgs} from "irc-framework";
 import {beeBotFromTags} from "../beeWho";
+import {brandPushIcons} from "../html-config";
 import {addReaction, getReaction, getReplyTo} from "../../../shared/beeTags";
 
 const nickRegExp = /(?:\x03[0-9]{1,2}(?:,[0-9]{1,2})?)?([\w[\]\\`^{|}-]+)/g;
@@ -277,6 +278,7 @@ export default <IrcEventHandler>function (irc, network) {
 					timestamp: data.time || Date.now(),
 					title: title,
 					body: body,
+					...brandPushIcons(),
 				},
 				true
 			);
