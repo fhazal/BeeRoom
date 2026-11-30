@@ -981,6 +981,11 @@ code,
 	color: var(--bee-text);
 }
 
+#chat .toggle-type-error,
+#chat .toggle-text .body {
+	color: var(--bee-muted);
+}
+
 .tooltipped::after {
 	background: var(--bee-panel2);
 	color: var(--bee-text);
