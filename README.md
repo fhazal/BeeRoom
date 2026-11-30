@@ -9,13 +9,21 @@ brought in.
 
 ## What is different from The Lounge
 
-- **Name and look**: BeeRoom name, honey hexagon logo and icons; the Bee
-  theme is the default and Catppuccin Mocha is the second theme.
+- **Name and look**: BeeRoom name and its bee-in-a-chat-bubble logo. A new
+  layout: networks on the left, your rooms next to them, the chat in the
+  middle and the people list on the right. Themes: Bee (follows your
+  device), Bee Night, Bee Day, Hive Glass, BajuBesi and Catppuccin Mocha.
+- **Chat and people**: Bubbles or classic IRC lines, a typing indicator,
+  pinned messages and Ctrl+K "Jump to...". The people list is grouped by
+  rank, shows away and typing, tags bots and services, and opens a profile
+  card when you click a nick. On a phone, swipe to open the rooms or the
+  people list.
 - **One network**: guests connect to their own BeeIRCd only (public mode,
   locked network). The connect page names the network.
 - **Real IPs**: BeeRoom sends each person's IP to BeeIRCd with WEBIRC, so
   bans, limits and cloaks hit that person, not everyone on the web chat.
-- **Quiet**: no link previews, no uploads, no checks for The Lounge updates.
+- **Quiet**: link previews are off unless you turn them on, no uploads, no
+  checks for The Lounge updates.
 - **No fake IPs**: behind a web server only the address that web server saw
   counts (The Lounge took the first `X-Forwarded-For` entry, which a visitor
   can make up).
