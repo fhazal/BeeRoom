@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 60" width="230" height="60"><g transform="scale(.1172)"><mask id="h" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#000"/><g transform="translate(256 250) scale(1.12) translate(-256 -250)">
+ <g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"><path d="M244 150 Q236 120 220 104"/><path d="M268 150 Q276 120 292 104"/></g>
+ <circle cx="218" cy="100" r="11" fill="#fff"/><circle cx="294" cy="100" r="11" fill="#fff"/>
+ <circle cx="256" cy="170" r="30" fill="#fff"/>
+ <ellipse cx="186" cy="232" rx="62" ry="40" transform="rotate(22 186 232)" fill="#fff"/>
+ <ellipse cx="326" cy="232" rx="62" ry="40" transform="rotate(-22 326 232)" fill="#fff"/>
+ <path d="M206 250 Q206 214 256 214 Q306 214 306 250 L306 300 Q306 346 256 392 Q206 346 206 300 Z" fill="#fff" stroke="#000" stroke-width="12"/>
+ <rect x="190" y="256" width="132" height="20" fill="#000"/><rect x="190" y="304" width="132" height="20" fill="#000"/>
+</g></mask><path d="M256 46 L438 150 L438 356 L384 388 L404 466 L318 420 L256 456 L74 356 L74 150 Z" fill="#C4161C" stroke="#C4161C" stroke-width="40" stroke-linejoin="round"/><rect width="512" height="512" fill="#ffffff" mask="url(#h)"/></g><text x="70" y="42" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-weight="700" font-size="32" fill="#ffffff">Skin<tspan fill="#e0242b">Room</tspan></text></svg>

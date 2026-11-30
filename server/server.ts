@@ -19,7 +19,12 @@ import Identification from "./identification";
 import changelog from "./plugins/changelog";
 import inputs from "./plugins/inputs";
 import Auth from "./plugins/auth";
-import {injectServerConfig, allowedFrameAncestors} from "./plugins/html-config";
+import {
+	injectServerConfig,
+	allowedFrameAncestors,
+	brandManifest,
+	configuredBrand,
+} from "./plugins/html-config";
 
 import themes from "./plugins/packages/themes";
 themes.loadLocalThemes();
@@ -93,6 +98,7 @@ export default async function (
 		.use(addSecurityHeaders)
 		.get("/", indexRequest)
 		.get("/service-worker.js", forceNoCacheRequest)
+		.get("/thelounge.webmanifest", manifestRequest)
 		.use(express.static(Utils.getFileFromRelativeToRoot("public"), staticOptions))
 		.use("/storage/", express.static(Config.getStoragePath(), staticOptions));
 
@@ -427,6 +433,29 @@ function indexRequest(req: Request, res: Response) {
 	} catch (e) {
 		const err = e as Error;
 		log.error(`failed to serve index request: ${err.name}, ${err.message}`);
+		res.sendStatus(500);
+	}
+}
+
+// BeeRoom: with a brand set, the manifest carries its name and icons; without
+// one the static file is served as it is.
+function manifestRequest(req: Request, res: Response, next: NextFunction) {
+	const brand = configuredBrand();
+
+	if (!brand) {
+		return next();
+	}
+
+	try {
+		const json = fs.readFileSync(
+			Utils.getFileFromRelativeToRoot("public", "thelounge.webmanifest"),
+			"utf-8"
+		);
+		res.setHeader("Content-Type", "application/manifest+json");
+		res.send(brandManifest(json, brand));
+	} catch (e) {
+		const err = e as Error;
+		log.error(`failed to serve the manifest: ${err.name}, ${err.message}`);
 		res.sendStatus(500);
 	}
 }

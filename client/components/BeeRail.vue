@@ -34,7 +34,7 @@
 					<img
 						v-if="network === shown"
 						class="bee-net-logo"
-						src="img/logo-transparent-bg.svg"
+						:src="brandImg('logo-transparent-bg.svg')"
 						alt=""
 					/>
 					<span v-else class="bee-net-hex" aria-hidden="true">{{
@@ -78,6 +78,7 @@ import {useStore} from "../js/store";
 import type {ClientNetwork} from "../js/types";
 import {useBeeShell} from "../js/helpers/useBeeShell";
 import {beeNetInitials, beeRailBadge} from "../js/helpers/beeShell";
+import {brandImg} from "../js/helpers/brand";
 
 // Bee shell network rail (far left): one hex per network, the shown one as
 // the BeeRoom mark with a honey bar, a red badge for unread rooms elsewhere.
@@ -141,6 +142,7 @@ export default defineComponent({
 			openMenu,
 			toggleMentions,
 			onSort,
+			brandImg,
 		};
 	},
 });

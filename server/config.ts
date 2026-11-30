@@ -73,6 +73,13 @@ type Ldap = {
 
 type TlsOptions = any;
 
+// BeeRoom: a deployment's own name and logo (config `brand`).
+type Brand = {
+	name: string;
+	logo?: string;
+	color?: string;
+};
+
 type Debug = {
 	ircFramework: boolean;
 	raw: boolean;
@@ -107,6 +114,7 @@ export type ConfigType = {
 	lockChannels: boolean;
 	beeWelcome: BeeWelcome | null;
 	frameAncestors: string[];
+	brand: Brand | null;
 	messageStorage: string[];
 	storagePolicy: StoragePolicy;
 	useHexIp: boolean;

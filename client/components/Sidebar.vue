@@ -7,22 +7,29 @@
 		<BeeRail v-if="isBee && showRail" />
 		<!-- without the rail the logo has no other place -->
 		<div v-if="isBee && !showRail" class="bee-brand">
-			<img src="img/logo-transparent-bg.svg" alt="" />
-			<span>BeeRoom</span>
+			<img :src="brandImg('logo-transparent-bg.svg')" alt="" />
+			<span v-if="brand"
+				>{{ brandParts[0] }}<b v-if="brandParts[1]">{{ brandParts[1] }}</b></span
+			>
+			<span v-else>BeeRoom</span>
 		</div>
 		<BeeNetHead v-if="isBee" />
 		<div class="scrollable-area">
 			<div class="logo-container">
 				<img
-					:src="`img/logo-${isPublic() ? 'horizontal-' : ''}transparent-bg.svg`"
+					:src="brandImg(`logo-${isPublic() ? 'horizontal-' : ''}transparent-bg.svg`)"
 					class="logo"
-					alt="BeeRoom"
+					:alt="brand || 'BeeRoom'"
 					role="presentation"
 				/>
 				<img
-					:src="`img/logo-${isPublic() ? 'horizontal-' : ''}transparent-bg-inverted.svg`"
+					:src="
+						brandImg(
+							`logo-${isPublic() ? 'horizontal-' : ''}transparent-bg-inverted.svg`
+						)
+					"
 					class="logo-inverted"
-					alt="BeeRoom"
+					:alt="brand || 'BeeRoom'"
 					role="presentation"
 				/>
 				<span
@@ -116,6 +123,7 @@ import BeeRail from "./BeeRail.vue";
 import BeeNetHead from "./BeeNetHead.vue";
 import BeeMe from "./BeeMe.vue";
 import {useBeeTheme} from "../js/helpers/beeTheme";
+import {brandImg, brandName, splitBrandName} from "../js/helpers/brand";
 import {useBeeShell} from "../js/helpers/useBeeShell";
 import {beeSidebarSwipeBlocked} from "../js/helpers/beeSwipe";
 import constants from "../js/constants";
@@ -289,6 +297,8 @@ export default defineComponent({
 		});
 
 		const isPublic = () => document.body.classList.contains("public");
+		const brand = brandName();
+		const brandParts = splitBrandName(brand);
 
 		return {
 			isDevelopment,
@@ -302,6 +312,9 @@ export default defineComponent({
 			isPublic,
 			isBee,
 			showRail,
+			brand,
+			brandParts,
+			brandImg,
 		};
 	},
 });

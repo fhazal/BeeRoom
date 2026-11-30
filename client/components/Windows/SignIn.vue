@@ -2,16 +2,16 @@
 	<div id="sign-in" class="window" role="tabpanel" aria-label="Sign-in">
 		<form class="container" method="post" action="" @submit="onSubmit">
 			<img
-				src="img/logo-vertical-transparent-bg.svg"
+				:src="brandImg('logo-vertical-transparent-bg.svg')"
 				class="logo"
-				alt="BeeRoom"
+				:alt="brand || 'BeeRoom'"
 				width="256"
 				height="170"
 			/>
 			<img
-				src="img/logo-vertical-transparent-bg-inverted.svg"
+				:src="brandImg('logo-vertical-transparent-bg-inverted.svg')"
 				class="logo-inverted"
-				alt="BeeRoom"
+				:alt="brand || 'BeeRoom'"
 				width="256"
 				height="170"
 			/>
@@ -57,6 +57,7 @@
 import storage from "../../js/localStorage";
 import socket from "../../js/socket";
 import RevealPassword from "../RevealPassword.vue";
+import {brandImg, brandName} from "../../js/helpers/brand";
 import {defineComponent, onBeforeUnmount, onMounted, ref} from "vue";
 
 export default defineComponent({
@@ -110,6 +111,8 @@ export default defineComponent({
 			username,
 			password,
 			onSubmit,
+			brand: brandName(),
+			brandImg,
 		};
 	},
 });

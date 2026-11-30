@@ -2931,6 +2931,12 @@ code,
 	height: 30px;
 }
 
+/* a config brand name: "Room" in the accent colour */
+#sidebar.bee-shell .bee-brand b {
+	color: var(--bee-honey-text);
+	font-weight: inherit;
+}
+
 /* the jump-to-newest button sits left of the (wider) people list, not on top of it */
 @media (min-width: 769px) {
 	.userlist-open #chat .chat-view[data-type="channel"] .scroll-down {

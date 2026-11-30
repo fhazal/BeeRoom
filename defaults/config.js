@@ -314,6 +314,22 @@ module.exports = {
 	// `"https://panel.example.org"`. An empty list allows no framing at all.
 	frameAncestors: ["http://127.0.0.1:8787", "http://localhost:8787"],
 
+	// ### `brand`
+	//
+	// BeeRoom: show this server under its own name and logo. `name` replaces
+	// "BeeRoom" in the tab title, the loading screen, the app manifest and the
+	// sidebar (a name ending in "Room" shows "Room" in the theme's accent
+	// colour). `logo` is a folder under `public/img/` holding the same logo
+	// and icon files as `public/img/` itself; `color` is the Safari pinned-tab
+	// colour. `null` keeps BeeRoom. Example:
+	//
+	// brand: {
+	//     name: "SkinRoom",
+	//     logo: "skinroom",
+	//     color: "#C4161C",
+	// },
+	brand: null,
+
 	// ## User management
 
 	// ### `messageStorage`

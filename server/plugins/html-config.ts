@@ -13,6 +13,65 @@ export function allowedFrameAncestors(): string[] {
 		.filter((o) => /^https?:\/\/[a-z0-9.\-[\]:]+$/i.test(o));
 }
 
+// The deployment's own name and logo (config brand), or null for BeeRoom. The
+// logo folder and colour are checked so they can go into paths and attributes.
+export function configuredBrand(): {name: string; logo: string; color: string} | null {
+	const brand = Config.values.brand;
+
+	if (!brand || typeof brand.name !== "string" || !brand.name.trim()) {
+		return null;
+	}
+
+	const logo =
+		typeof brand.logo === "string" && /^[a-z0-9-]+$/.test(brand.logo) ? brand.logo : "";
+	const color =
+		typeof brand.color === "string" && /^#[0-9a-f]{3,8}$/i.test(brand.color) ? brand.color : "";
+	return {name: brand.name.trim(), logo, color};
+}
+
+// index.html with the brand's name and logo in place of BeeRoom's.
+function applyBrand(html: string, brand: {name: string; logo: string; color: string}): string {
+	const name = escapeAttr(brand.name);
+	let out = html
+		.replace("<title>BeeRoom</title>", `<title>${name}</title>`)
+		.replace(
+			'<meta name="application-name" content="BeeRoom"',
+			`<meta name="application-name" content="${name}"`
+		)
+		.replace("<p>BeeRoom requires", `<p>${name} requires`);
+
+	if (brand.logo) {
+		out = out
+			.replace(/(href|src|content|data-other)="img\//g, `$1="img/${brand.logo}/`)
+			.replace('href="favicon.ico"', `href="img/${brand.logo}/favicon.ico"`);
+	}
+
+	if (brand.color) {
+		out = out.replace('color="#F5B800"', `color="${brand.color}"`);
+	}
+
+	return out;
+}
+
+// The web app manifest with the brand's name and icons (only used when brand is set).
+export function brandManifest(json: string, brand: {name: string; logo: string}): string {
+	const manifest = JSON.parse(json) as {
+		name: string;
+		short_name: string;
+		icons?: {src: string}[];
+	};
+	manifest.name = brand.name;
+	manifest.short_name = brand.name;
+
+	if (brand.logo) {
+		for (const icon of manifest.icons || []) {
+			icon.src = icon.src.replace(/^img\//, `img/${brand.logo}/`);
+		}
+	}
+
+	return JSON.stringify(manifest, null, "\t");
+}
+
 // scheme is "light", "dark" or "" (from ?scheme= on the page URL): a framing page
 // picks light/dark for the first paint; themes that support it read data-scheme.
 export function injectServerConfig(html: string, scheme = ""): string {
@@ -31,12 +90,15 @@ export function injectServerConfig(html: string, scheme = ""): string {
 		.join("\n\t");
 
 	const parents = allowedFrameAncestors();
+	const brand = configuredBrand();
 	const htmlAttrs = [
 		scheme === "light" || scheme === "dark" ? ` data-scheme="${scheme}"` : "",
 		parents.length ? ` data-bee-parents="${escapeAttr(parents.join(" "))}"` : "",
+		brand ? ` data-brand="${escapeAttr(brand.name)}"` : "",
+		brand?.logo ? ` data-brand-logo="${brand.logo}"` : "",
 	].join("");
 
-	return html
+	return (brand ? applyBrand(html, brand) : html)
 		.replace('<html lang="en">', `<html lang="en"${htmlAttrs}>`)
 		.replace("</head>", `\t${headInsert}\n\t</head>`)
 		.replace(/<!--thelounge-themecolor-->/g, themeColor)
