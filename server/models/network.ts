@@ -12,6 +12,7 @@ import Client from "../client";
 import {MessageType} from "../../shared/types/msg";
 import {ChanType} from "../../shared/types/chan";
 import {SharedNetwork} from "../../shared/types/network";
+import {beeWhoForgetNetwork} from "../plugins/beeWho";
 import {getBeeNetInfo} from "../plugins/beeNetInfo";
 
 type NetworkIrcOptions = {
@@ -484,6 +485,7 @@ class Network {
 	}
 
 	destroy() {
+		beeWhoForgetNetwork(this);
 		this.channels.forEach((channel) => channel.destroy());
 	}
 

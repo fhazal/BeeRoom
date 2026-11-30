@@ -7,6 +7,7 @@ import User from "../../models/user";
 import {MessageType} from "../../../shared/types/msg";
 import {ChanType} from "../../../shared/types/chan";
 import {MessageEventArgs} from "irc-framework";
+import {beeBotFromTags} from "../beeWho";
 import {addReaction, getReaction, getReplyTo} from "../../../shared/beeTags";
 
 const nickRegExp = /(?:\x03[0-9]{1,2}(?:,[0-9]{1,2})?)?([\w[\]\\`^{|}-]+)/g;
@@ -24,6 +25,7 @@ type HandleInput = {
 	group?: string;
 	msgid?: string;
 	replyTo?: string;
+	tags?: Record<string, unknown>;
 };
 
 function convertForHandle(type: MessageType, data: MessageEventArgs): HandleInput {
@@ -172,6 +174,17 @@ export default <IrcEventHandler>function (irc, network) {
 				highlight = !self;
 			} else if (chan.type === ChanType.CHANNEL) {
 				from.lastMessage = data.time || Date.now();
+
+				// BeeRoom: IRCv3 bot tag on a message sets the BOT chip
+				if (
+					!self &&
+					!from.bot &&
+					chan.findUser(data.nick) === from &&
+					beeBotFromTags(data.tags)
+				) {
+					from.bot = true;
+					client.emit("users", {chan: chan.id});
+				}
 			}
 		}
 

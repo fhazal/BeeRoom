@@ -1,5 +1,6 @@
 import {IrcEventHandler} from "../../client";
 
+import {beeWhoForgetChannel} from "../beeWho";
 import Msg from "../../models/msg";
 import {MessageType} from "../../../shared/types/msg";
 
@@ -29,6 +30,7 @@ export default <IrcEventHandler>function (irc, network) {
 		chan.pushMessage(client, msg);
 
 		if (data.nick === irc.user.nick) {
+			beeWhoForgetChannel(network, chan.name);
 			client.part(network, chan);
 		} else {
 			chan.removeUser(user);

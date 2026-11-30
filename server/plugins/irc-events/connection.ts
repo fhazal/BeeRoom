@@ -1,4 +1,5 @@
 import _ from "lodash";
+import {beeWhoForgetNetwork} from "../beeWho";
 import {IrcEventHandler} from "../../client";
 
 import log from "../../log";
@@ -114,6 +115,8 @@ export default <IrcEventHandler>function (irc, network) {
 			client.manager.identHandler.removeSocket(identSocketId);
 			identSocketId = 0;
 		}
+
+		beeWhoForgetNetwork(network);
 
 		network.channels.forEach((chan) => {
 			chan.users = new Map();

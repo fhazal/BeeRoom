@@ -2,8 +2,8 @@ import Msg from "../../models/msg";
 import User from "../../models/user";
 import type {IrcEventHandler} from "../../client";
 import {MessageType} from "../../../shared/types/msg";
-import {ChanState} from "../../../shared/types/chan";
-import {beeWhoChannel} from "../beeWho";
+import {ChanState, ChanType} from "../../../shared/types/chan";
+import {beeWhoChannel, beeWhoLateJoin} from "../beeWho";
 import {beeRequestModes} from "../beeModes";
 
 export default <IrcEventHandler>function (irc, network) {
@@ -53,7 +53,14 @@ export default <IrcEventHandler>function (irc, network) {
 		});
 		chan.pushMessage(client, msg);
 
-		chan.setUser(new User({nick: data.nick}));
+		const joined = new User({nick: data.nick});
+
+		// extended-join already gives the account; use it, no need to ask again
+		if (typeof data.account === "string" && data.account && data.account !== "*") {
+			joined.account = data.account;
+		}
+
+		chan.setUser(joined);
 		client.emit("users", {
 			chan: chan.id,
 		});
@@ -62,6 +69,11 @@ export default <IrcEventHandler>function (irc, network) {
 		// away, account, bot and IRC operator for the people list
 		if (data.nick === irc.user.nick) {
 			beeWhoChannel(network, chan.name, (whoChan) => {
+				client.emit("users", {chan: whoChan.id});
+			});
+		} else if (chan.type === ChanType.CHANNEL) {
+			// Later joiners: one delayed, capped WHO for bot, oper and account
+			beeWhoLateJoin(network, chan, data.nick, (whoChan) => {
 				client.emit("users", {chan: whoChan.id});
 			});
 		}
