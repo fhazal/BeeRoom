@@ -28,4 +28,9 @@ describe("theme imports", () => {
 	it("Catppuccin Mocha still builds on the Bee layout", () => {
 		expect(importedFiles("mocha.css")).toContain("bee-night.css");
 	});
+
+	it("Hive Glass is dark only: Bee layout, no Bee Day light colours", () => {
+		expect(importedFiles("bee-glass.css")).toContain("bee-night.css");
+		expect(importedFiles("bee-glass.css")).not.toContain("bee-light.css");
+	});
 });

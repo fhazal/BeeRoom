@@ -1,0 +1,169 @@
+/* BeeRoom theme "Hive Glass": the Bee Night layout as frosted panels floating on a
+   honey glow (mockup B). Same token names as the other Bee themes (see bee-night.css).
+
+   Contrast: the panels are 72% opaque (the mockup used 42-52%), so every text colour
+   still reads at 4.5:1 or more where the glow is brightest. Floating menus, tooltips
+   and the profile card sit on a solid surface. Without backdrop-filter, or when the
+   device asks for less transparency, the panels turn solid. */
+@import "bee-night.css";
+
+:root {
+	color-scheme: dark;
+
+	/* --bee-bg stays solid: it backs the date/unread marker text, popovers and windows */
+	--bee-bg: #14110c;
+	--bee-side: #18150fb8;
+	--bee-panel: #ffffff0d;
+	--bee-panel2: #ffffff12;
+	--bee-line: #ffffff17;
+	--bee-text: #f4f1e8;
+	--bee-muted: #bdb7aa;
+	--bee-dim: #bab4a7;
+	--bee-yellow: #f5b800;
+	--bee-honey-text: #f5b800;
+	--bee-tint: #f5b8001a;
+	--bee-hover: #ffffff0d;
+	--bee-bub: #ffffff14;
+	--bee-scroll: #ffffff2e;
+	--bee-red: #f59a8e;
+	--bee-focus-halo: #f5b80059;
+	--bee-rail-hex: #ffffff1a;
+	--bee-rail-hex-ink: #cdc6b6;
+	--bee-rail-hex-unread: #f5b800;
+	--bee-rank-owner: #ff8a80;
+	--bee-card-bg: #1e1a14e6;
+	--bee-card-shadow: 0 18px 50px #00000080;
+
+	/* glass-only: the chat panel, the solid surface for floating menus, the ring
+	   colour that cuts presence dots out of avatars, and the glow itself */
+	--bee-glass-chat: #12100db8;
+	--bee-glass-pop: #211b12;
+	--bee-glass-ring: #1f1910;
+	--bee-glass-blur: blur(28px) saturate(150%);
+	--bee-glass-gap: 10px;
+	--bee-glass-radius: 18px;
+	--bee-glass-glow:
+		radial-gradient(700px 480px at 78% 8%, #f5b80080, transparent 70%),
+		radial-gradient(800px 560px at 8% 100%, #d67a0066, transparent 70%),
+		radial-gradient(500px 400px at 100% 100%, #f5b80038, transparent 70%),
+		linear-gradient(135deg, #2b2417, #111 55%, #1c1508);
+}
+
+/* no backdrop-filter, or the device asks for less transparency: solid panels */
+@supports not (backdrop-filter: blur(1px)) {
+	:root {
+		--bee-side: #1d1913;
+		--bee-glass-chat: #17140f;
+		--bee-card-bg: #1e1a14;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	:root {
+		--bee-side: #1d1913;
+		--bee-glass-chat: #17140f;
+		--bee-card-bg: #1e1a14;
+		--bee-glass-blur: none;
+	}
+}
+
+/* ---------- The glow and the panels ---------- */
+body { background: var(--bee-bg); }
+#viewport { background: var(--bee-glass-glow); }
+
+#viewport > .window {
+	background: var(--bee-glass-chat);
+	backdrop-filter: var(--bee-glass-blur);
+}
+
+/* the chat panel already carries the glass; its parts stay see-through */
+#chat,
+#form,
+#footer,
+#chat .userlist,
+#sidebar.bee-shell .jump-to-input { background: transparent; }
+
+/* rail and rooms list are two panels: the rail draws its own, the rooms list one is
+   drawn behind the sidebar content (the sidebar itself stays clear) */
+#sidebar.bee-shell {
+	--bee-glass-rooms-left: var(--bee-rail-width);
+
+	isolation: isolate;
+	border-right: 0;
+	background: none;
+}
+
+#sidebar.bee-shell.bee-norail { --bee-glass-rooms-left: 0; }
+
+#sidebar.bee-shell::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0 0 0 var(--bee-glass-rooms-left);
+	background: var(--bee-side);
+	backdrop-filter: var(--bee-glass-blur);
+}
+
+#sidebar.bee-shell .bee-rail {
+	backdrop-filter: var(--bee-glass-blur);
+}
+
+/* cut-outs and floating menus need a solid colour behind them */
+.bee-dot,
+#sidebar.bee-shell .bee-net-badge,
+.bee-card-av .bee-dot { border-color: var(--bee-glass-ring); }
+
+.tooltipped::after,
+.textcomplete-menu,
+#chat .msg.bee-talk .bee-acts,
+#chat .bee-acts .bee-pop { background: var(--bee-glass-pop); }
+
+.bee-card {
+	backdrop-filter: blur(30px);
+}
+
+/* the marker text hides the line behind it, so it becomes a small solid chip */
+#chat .date-marker-text,
+#chat .unread-marker-text {
+	border-radius: 999px;
+	padding: 1px 10px;
+}
+
+/* ---------- Desktop: panels float with a gap and round corners ---------- */
+@media (min-width: 769px) {
+	#viewport.bee-ui { padding: var(--bee-glass-gap) !important; }
+
+	#viewport > .window {
+		border: 1px solid var(--bee-line);
+		border-radius: var(--bee-glass-radius) !important;
+	}
+
+	#sidebar.bee-shell {
+		--bee-glass-rooms-left: calc(var(--bee-rail-width) + var(--bee-glass-gap));
+		--bee-shell-full: calc(var(--bee-rail-width) + var(--bee-glass-gap) + var(--bee-shell-side));
+
+		margin-right: var(--bee-glass-gap);
+		padding-left: var(--bee-glass-rooms-left);
+	}
+
+	#sidebar.bee-shell.bee-norail {
+		--bee-glass-rooms-left: 0;
+		--bee-shell-full: var(--bee-shell-side);
+
+		padding-left: 0;
+	}
+
+	#sidebar.bee-shell::before,
+	#sidebar.bee-shell .bee-rail {
+		border: 1px solid var(--bee-line);
+		border-radius: var(--bee-glass-radius);
+	}
+}
+
+/* ---------- Phones: full-bleed panels; the people drawer is its own glass ---------- */
+@media (max-width: 768px) {
+	#chat .userlist.bee-people {
+		background: var(--bee-side);
+		backdrop-filter: var(--bee-glass-blur);
+	}
+}

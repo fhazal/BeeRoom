@@ -65,15 +65,6 @@
 		>
 			<span class="bee-ico" aria-hidden="true" />
 		</button>
-		<span class="bee-rail-space" />
-		<router-link
-			to="/settings"
-			class="bee-rail-btn bee-rail-settings"
-			active-class="active"
-			aria-label="Settings"
-			title="Settings"
-			><span class="bee-ico" aria-hidden="true"
-		/></router-link>
 	</nav>
 </template>
 
@@ -90,7 +81,8 @@ import {beeNetInitials, beeRailBadge} from "../js/helpers/beeShell";
 
 // Bee shell network rail (far left): one hex per network, the shown one as
 // the BeeRoom mark with a honey bar, a red badge for unread rooms elsewhere.
-// Then connect, Mentions and Settings. Drag a hex to sort networks.
+// Then connect and Mentions (Settings is the gear in the sidebar footer, which also
+// shows when the rail is hidden). Drag a hex to sort networks.
 export default defineComponent({
 	name: "BeeRail",
 	components: {Draggable},

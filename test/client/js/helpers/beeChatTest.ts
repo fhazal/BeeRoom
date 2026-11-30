@@ -37,8 +37,9 @@ describe("Bee chat view", function () {
 		expect(beeViewFor("bubbles", "bee-day", true)).to.equal("bubbles");
 	});
 
-	it("defaults to bubbles on Bee Night and IRC lines on Bee Day", function () {
+	it("defaults to bubbles on Bee Night and Hive Glass and IRC lines on Bee Day", function () {
 		expect(beeViewFor("", "bee-night", true)).to.equal("bubbles");
+		expect(beeViewFor("", "bee-glass", true)).to.equal("bubbles");
 		expect(beeViewFor("", "bee-day", false)).to.equal("lines");
 	});
 

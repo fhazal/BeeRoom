@@ -37,6 +37,14 @@
 	--bb-hover: #e8343d;
 	--unread-marker-color: var(--bee-honey-text);
 	--overlay-bg-color: #000000b0;
+
+	/* white on the red fills; unread badges neutral grey so only mentions are red */
+	--bee-on-yellow: #fff;
+	--bee-badge-ink: #fff;
+	--bee-focus-halo: #ff4a5259;
+	--bee-rail-hex-unread: #ff6b71;
+	--bee-unread-bg: #3a3f4a;
+	--bee-unread-ink: #eef0f4;
 }
 
 /* ---------- Light: forced by the parent page, or the device when nothing is forced ---------- */
@@ -82,6 +90,20 @@
 	--bee-rank-owner: #b13428;
 	--bee-rank-halfop: #0c6e65;
 	--bee-rank-voice: #276f2f;
+
+	/* admin and op: a deeper red than --bee-honey-text, 4.5:1 on the light panels */
+	--bee-rank-admin: #be1820;
+	--bee-rank-op: #be1820;
+	--bee-notice: #005cb0;
+	--bee-focus-halo: #d11d2640;
+	--bee-rail-hex: #dde1e8;
+	--bee-rail-hex-ink: #4a515e;
+	--bee-rail-hex-unread: #b3141c;
+	--bee-rail-hex-hover: brightness(0.95);
+	--bee-unread-bg: #dfe2e8;
+	--bee-unread-ink: #15171c;
+	--bee-card-shadow: 0 18px 50px #15171c33;
+	--bee-drawer-shadow: -20px 0 50px #15171c40;
 }
 
 @media (prefers-color-scheme: light) {
@@ -127,6 +149,18 @@
 		--bee-rank-owner: #b13428;
 		--bee-rank-halfop: #0c6e65;
 		--bee-rank-voice: #276f2f;
+		--bee-rank-admin: #be1820;
+		--bee-rank-op: #be1820;
+		--bee-notice: #005cb0;
+		--bee-focus-halo: #d11d2640;
+		--bee-rail-hex: #dde1e8;
+		--bee-rail-hex-ink: #4a515e;
+		--bee-rail-hex-unread: #b3141c;
+		--bee-rail-hex-hover: brightness(0.95);
+		--bee-unread-bg: #dfe2e8;
+		--bee-unread-ink: #15171c;
+		--bee-card-shadow: 0 18px 50px #15171c33;
+		--bee-drawer-shadow: -20px 0 50px #15171c40;
 	}
 }
 
@@ -184,9 +218,3 @@ button { font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
 #chat .msg[data-type="action"] .from,
 #chat .msg[data-type="action"] .content,
 #chat .msg[data-type="action"] .user { color: var(--bee-honey-text); }
-
-/* Bee shell: white on the red unread badges and your hex; unread network letters in light red */
-:root {
-	--bee-badge-ink: #fff;
-	--bee-rail-hex-unread: #ff6b71;
-}

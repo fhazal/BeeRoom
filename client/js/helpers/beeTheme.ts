@@ -1,4 +1,4 @@
-// BeeRoom "Hive Talk" helpers. The Bee themes (bee, bee-day, bee-night, bajubesi) get
+// BeeRoom "Hive Talk" helpers. The Bee themes (bee, bee-day, bee-night, bee-glass, bajubesi) get
 // grouped messages, hex avatars, rank tags and a welcome card; every other
 // theme keeps The Lounge's classic layout (nothing extra is rendered).
 import {computed} from "vue";

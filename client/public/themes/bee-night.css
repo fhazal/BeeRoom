@@ -35,9 +35,13 @@
 	--bee-muted: #999a9f;
 	--bee-dim: #8a8b91;
 
-	/* yellow for fills, bars and buttons; honey-text for yellow used as TEXT */
+	/* The Bee token set. Every Bee theme (bee-light.css, bajubesi.css, bee-glass.css)
+	   sets these same names; Bee components use only tokens, no colours of their own.
+	   yellow = the accent FILL (bars, buttons, badges); honey-text = the accent as TEXT;
+	   on-yellow = ink on the accent fill; on-honey = upstream's button hover ink. */
 	--bee-yellow: #f2c94c;
 	--bee-honey-text: #f2c94c;
+	--bee-on-yellow: #000;
 	--bee-on-honey: #000;
 	--bee-tint: #f2c94c16;
 	--bee-hover: #ffffff08;
@@ -48,6 +52,44 @@
 	--bee-red: #f28a7d;
 	--bee-logo-light: none;
 	--bee-logo-dark: inline-block;
+
+	/* keyboard focus: a 2px accent outline, plus a soft halo on inputs and buttons */
+	--bee-focus: var(--bee-honey-text);
+	--bee-focus-halo: #f2c94c59;
+
+	/* rail (network hexes) and badges: unread = accent, mention = red */
+	--bee-rail-hex: #2a2a30;
+	--bee-rail-hex-ink: #9a9aa3;
+	--bee-rail-hex-unread: #f2c94c;
+	--bee-rail-hex-hover: brightness(1.35);
+	--bee-badge-ink: #17130a;
+	--bee-unread-bg: var(--bee-yellow);
+	--bee-unread-ink: var(--bee-badge-ink);
+	--bee-mention-bg: #e0283b;
+	--bee-mention-ink: #fff;
+
+	/* chat bubbles: others on --bee-bub, your own on the accent */
+	--bee-bub: #1e1f23;
+	--bee-own: var(--bee-yellow);
+	--bee-on-own: #17130a;
+	--bee-on-own-dim: #4a3d16;
+
+	/* people list and profile card */
+	--bee-rank-owner: #ff6b6b;
+	--bee-rank-admin: var(--bee-honey-text);
+	--bee-rank-op: var(--bee-honey-text);
+	--bee-rank-halfop: #4fd1c5;
+	--bee-rank-voice: #6ee07a;
+	--bee-here: #3ccf7a;
+	--bee-away: #e0a400;
+
+	/* notices and wallops: upstream's #0074d9 reads under 4.5:1 here */
+	--bee-notice: #4a97ec;
+	--bee-chip-bg: #7f7f7f2e;
+	--bee-card-bg: var(--bee-side);
+	--bee-card-banner: linear-gradient(120deg, #f5b800, #c98a00);
+	--bee-card-shadow: 0 18px 50px #00000073;
+	--bee-drawer-shadow: -20px 0 50px #00000080;
 
 	/* nick colours: amber, green, orange, blue, pink, violet, red, teal */
 	--bee-nick: #d8d4c6;
@@ -192,7 +234,7 @@ a,
 
 #sidebar .badge.highlight {
 	background: var(--bee-yellow);
-	color: #000;
+	color: var(--bee-on-yellow);
 }
 
 #sidebar .not-connected-icon,
@@ -332,6 +374,11 @@ a,
 #chat .msg.highlight .time { color: var(--bee-honey-text); }
 #chat .msg.self .content { color: var(--bee-muted); }
 
+#viewport.bee-ui #chat .msg:is([data-type="notice"], [data-type="wallops"]) :is(.content, .user),
+#viewport.bee-ui #chat .msg:is([data-type="notice"], [data-type="wallops"]):not(.highlight) .time {
+	color: var(--bee-notice);
+}
+
 #chat .msg[data-type="join"],
 #chat .msg[data-type="part"],
 #chat .msg[data-type="quit"],
@@ -408,21 +455,9 @@ a,
 /* ---------- People list ----------
    ChatUserList.vue adds .bee-people and draws BeeUserRow / BeeProfileCard only while a
    Bee theme is active: rank groups A-Z, hex avatars with a here/away dot, "+ N more" for
-   big rooms, and a profile card next to the list. Colours are tokens (Hive Glass later). */
+   big rooms, and a profile card next to the list. Colours are the tokens at the top. */
 :root {
 	--bee-people-width: 268px;
-	--bee-rank-owner: #ff6b6b;
-	--bee-rank-admin: var(--bee-honey-text);
-	--bee-rank-op: var(--bee-honey-text);
-	--bee-rank-halfop: #4fd1c5;
-	--bee-rank-voice: #6ee07a;
-	--bee-here: #3ccf7a;
-	--bee-away: #e0a400;
-	--bee-chip-bg: #7f7f7f2e;
-	--bee-card-bg: var(--bee-side);
-	--bee-card-banner: linear-gradient(120deg, #f5b800, #c98a00);
-	--bee-card-shadow: 0 18px 50px #00000073;
-	--bee-drawer-shadow: -20px 0 50px #00000080;
 }
 
 #chat .userlist {
@@ -737,12 +772,14 @@ a,
 .bee-card-btn.primary {
 	border-color: transparent;
 	background: var(--bee-yellow);
-	color: #000;
+	color: var(--bee-on-yellow);
 }
 
 .bee-card-more { --ico: var(--i-dots); }
 
-/* ---------- People list: phone drawer (opened by the header toggle) ---------- */
+/* ---------- People list: phone drawer ----------
+   Opened by the header people button or a swipe left in the room (useBeeSwipe); a swipe
+   right closes it. It slides in from the right and dims the strip of room it leaves. */
 @media (max-width: 768px) {
 	#chat .userlist.bee-people {
 		width: min(300px, 85vw);
@@ -751,7 +788,7 @@ a,
 
 	#viewport.userlist-open #chat .userlist.bee-people {
 		transform: translateX(0);
-		box-shadow: var(--bee-drawer-shadow);
+		box-shadow: var(--bee-drawer-shadow), 0 0 0 100vmax var(--overlay-bg-color);
 	}
 
 	#chat .bee-people .bee-card {
@@ -798,7 +835,7 @@ a,
 
 #form #submit {
 	background: var(--bee-yellow);
-	color: #000;
+	color: var(--bee-on-yellow);
 	width: 46px;
 	height: 46px;
 	border-radius: 0;
@@ -861,6 +898,25 @@ a,
 .window input:not(:disabled):hover,
 .window input:not(:disabled):focus { border-color: var(--bee-honey-text); }
 
+/* Honey keyboard focus, Bee themes only: App.vue adds .bee-ui to #viewport while a Bee
+   theme is on (Mocha shares this file and keeps the upstream focus). Keyboard focus gets
+   a 2px accent outline; inputs and buttons get an accent halo instead of the green one. */
+#viewport.bee-ui .input:focus,
+#viewport.bee-ui .btn:focus,
+#viewport.bee-ui .btn:active { box-shadow: 0 0 0 3px var(--bee-focus-halo); }
+
+#viewport.bee-ui :focus-visible {
+	outline: 2px solid var(--bee-focus);
+	outline-offset: 2px;
+}
+
+#viewport.bee-ui a:focus:not(:focus-visible),
+#viewport.bee-ui .input:focus-visible,
+#viewport.bee-ui #form #input:focus-visible { outline: none; }
+
+#viewport.bee-ui .input:not(:disabled):focus,
+#viewport.bee-ui #form #input:focus { border-color: var(--bee-focus); }
+
 /* Wordmark on loading and sign-in screens: show the light logo on black */
 #loading .logo,
 .window .logo { display: var(--bee-logo-light); }
@@ -881,13 +937,13 @@ a,
 .btn:focus {
 	border-color: var(--bee-yellow);
 	background: var(--bee-yellow);
-	color: #000;
+	color: var(--bee-on-yellow);
 }
 
 #connect .btn,
 #sign-in .btn {
 	background: var(--bee-yellow);
-	color: #000;
+	color: var(--bee-on-yellow);
 }
 
 kbd {
@@ -1829,16 +1885,8 @@ code,
 :root {
 	--bee-rail-width: 72px;
 	--bee-shell-side: 264px;
-	--bee-rail-hex: #2a2a30;
-	--bee-rail-hex-ink: #9a9aa3;
-	--bee-rail-hex-unread: #f2c94c;
-	--bee-badge-ink: #17130a;
-	--bee-mention-bg: #e0283b;
-	--bee-mention-ink: #fff;
 	--i-at: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4'/><path d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/></svg>");
-	--i-gear: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>");
 	--i-lock: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='11' x='3' y='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>");
-	--i-bell-off: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.3 21a2 2 0 0 0 3.4 0'/><path d='M17 17H3s3-2 3-9a6 6 0 0 1 .3-1.8'/><path d='M8.7 3A6 6 0 0 1 18 8c0 2.7.8 4.7 1.7 6'/><path d='m2 2 20 20'/></svg>");
 }
 
 #sidebar.bee-shell {
@@ -1859,10 +1907,12 @@ code,
 	#sidebar.bee-shell { position: relative; }
 }
 
-/* phone: rail and rooms slide in together, never wider than the screen minus a strip */
+/* phone: rail and rooms are one full screen, the rooms list. Picking a room opens it
+   (the router closes the sidebar on phones); the back arrow in the room header and a
+   swipe right (upstream's sidebar swipe) come back here. */
 @media (max-width: 768px) {
 	#sidebar.bee-shell {
-		--bee-shell-w: min(var(--bee-shell-full), calc(100vw - 40px));
+		--bee-shell-w: 100vw;
 
 		left: calc(-1 * var(--bee-shell-w));
 	}
@@ -1943,7 +1993,7 @@ code,
 }
 
 #sidebar.bee-shell .bee-net.unread .bee-net-hex { color: var(--bee-rail-hex-unread); }
-#sidebar.bee-shell .bee-net:hover .bee-net-hex { filter: brightness(1.35); }
+#sidebar.bee-shell .bee-net:hover .bee-net-hex { filter: var(--bee-rail-hex-hover); }
 #sidebar.bee-shell .bee-net.off { opacity: 0.45; }
 
 #sidebar.bee-shell .bee-net-badge {
@@ -1994,7 +2044,6 @@ code,
 #sidebar.bee-shell .bee-rail-add { border: 1px dashed var(--bee-line); }
 #sidebar.bee-shell .bee-rail-add .bee-ico { --ico: var(--i-plus); }
 #sidebar.bee-shell .bee-rail-mentions .bee-ico { --ico: var(--i-at); }
-#sidebar.bee-shell .bee-rail-settings .bee-ico { --ico: var(--i-gear); }
 
 #sidebar.bee-shell .bee-rail hr {
 	flex: none;
@@ -2003,8 +2052,6 @@ code,
 	border: 0;
 	border-top: 1px solid var(--bee-line);
 }
-
-#sidebar.bee-shell .bee-rail-space { flex: 1; }
 
 /* network header */
 #sidebar.bee-shell .bee-nethead {
@@ -2273,8 +2320,8 @@ code,
 	flex: none;
 	padding: 1px 7px;
 	border-radius: 999px;
-	background: var(--bee-yellow);
-	color: var(--bee-badge-ink);
+	background: var(--bee-unread-bg);
+	color: var(--bee-unread-ink);
 	font-size: 10.5px;
 	font-weight: 700;
 	line-height: 16px;
@@ -2286,13 +2333,15 @@ code,
 	color: var(--bee-mention-ink);
 }
 
+/* muted room: a dimmed bell, as in the mockup */
 #sidebar.bee-shell .bee-ch-mute {
-	--ico: var(--i-bell-off);
+	--ico: var(--i-bell);
 
 	flex: none;
 	width: 14px;
 	height: 14px;
-	color: var(--bee-dim);
+	color: var(--bee-muted);
+	opacity: 0.5;
 }
 
 #sidebar.bee-shell .bee-ch-close {
@@ -2386,10 +2435,6 @@ code,
    Chat.vue draws BeeChatHeader and BeePinned and adds .bee-bubbles or .bee-lines to #chat
    only while a Bee theme is active; the classic themes keep the upstream header and lines. */
 :root {
-	--bee-bub: #1e1f23;
-	--bee-own: var(--bee-yellow);
-	--bee-on-own: #17130a;
-	--bee-on-own-dim: #4a3d16;
 	--i-pin: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 17v5'/><path d='M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/></svg>");
 	--i-bell: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/><path d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/></svg>");
 }
@@ -2412,11 +2457,16 @@ code,
 	padding: 0 6px 0 4px;
 }
 
+/* one line only: mode chips that do not fit next to the full name wrap onto a second
+   line, which is cut off, so the chips give way before the room name is shortened */
 #chat .bee-head .bee-head-name {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px;
+	gap: 0 6px;
 	min-width: 0;
+	max-height: 23px;
+	overflow: hidden;
 }
 
 #chat .bee-head .title {
@@ -2843,9 +2893,10 @@ code,
 	}
 }
 
-/* phones: the switch makes way for the room name */
+/* phones: the switch makes way for the room name; the rooms toggle is a back arrow */
 @media (max-width: 768px) {
 	#chat .bee-head .bee-seg { display: none; }
+	#chat .header.bee-head .lt { --ico: var(--i-chev-l); }
 }
 
 @media (max-width: 479px) {

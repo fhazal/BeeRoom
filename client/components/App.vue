@@ -40,6 +40,7 @@ import {
 	InjectionKey,
 } from "vue";
 import {useStore} from "../js/store";
+import {useBeeTheme} from "../js/helpers/beeTheme";
 import type {DebouncedFunc} from "lodash";
 
 export const imageViewerKey = Symbol() as InjectionKey<Ref<typeof ImageViewer | null>>;
@@ -57,6 +58,7 @@ export default defineComponent({
 	},
 	setup() {
 		const store = useStore();
+		const isBee = useBeeTheme();
 		const overlay = ref(null);
 		const loungeWindow = ref(null);
 		const imageViewer = ref(null);
@@ -73,6 +75,8 @@ export default defineComponent({
 				"menu-open": store.state.appLoaded && store.state.sidebarOpen,
 				"menu-dragging": store.state.sidebarDragging,
 				"userlist-open": store.state.userlistOpen,
+				// BeeRoom: scope for Bee-only global rules (focus, phone layout)
+				"bee-ui": isBee.value,
 			};
 		});
 

@@ -47,6 +47,17 @@
 	--bee-rank-owner: #b13428;
 	--bee-rank-halfop: #0c6e65;
 	--bee-rank-voice: #276f2f;
+	--bee-notice: #005cb0;
+
+	/* the rest of the Bee token set (names in bee-night.css), light values */
+	--bee-on-yellow: #000;
+	--bee-focus-halo: #8a5a0040;
+	--bee-rail-hex: #e4dfd2;
+	--bee-rail-hex-ink: #4f4c44;
+	--bee-rail-hex-unread: #7a4f00;
+	--bee-rail-hex-hover: brightness(0.95);
+	--bee-card-shadow: 0 18px 50px #1b1a1733;
+	--bee-drawer-shadow: -20px 0 50px #1b1a1740;
 }
 
 #chat .msg[data-type="action"] .from,

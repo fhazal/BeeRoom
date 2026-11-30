@@ -62,7 +62,7 @@ export const beeViewFor = (setting: string, theme: string, light: boolean): BeeV
 		return "lines";
 	}
 
-	if (theme === "bee-night") {
+	if (theme === "bee-night" || theme === "bee-glass") {
 		return "bubbles";
 	}
 
