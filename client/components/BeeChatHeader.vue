@@ -110,6 +110,7 @@ import {useStore} from "../js/store";
 import {ChanType} from "../../shared/types/chan";
 import parseStyle from "../js/helpers/ircmessageparser/parseStyle";
 import {BeeView, beeModeChips, beePinsShown, useBeePins, useBeeView} from "../js/helpers/beeChat";
+import {useBeeSwipe} from "../js/helpers/useBeeSwipe";
 import ParsedMessage from "./ParsedMessage.vue";
 import MessageSearchForm from "./MessageSearchForm.vue";
 import SidebarToggle from "./SidebarToggle.vue";
@@ -127,6 +128,9 @@ export default defineComponent({
 		const view = useBeeView();
 		const topicInput = ref<HTMLInputElement | null>(null);
 		const topicOpen = ref(false);
+
+		// phones: swipe left for the people list, right to close it
+		useBeeSwipe(() => props.channel.type === ChanType.CHANNEL);
 
 		const chips = computed(() =>
 			props.channel.type === ChanType.CHANNEL ? beeModeChips(props.channel.beeModes) : []

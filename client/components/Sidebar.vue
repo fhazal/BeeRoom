@@ -117,6 +117,8 @@ import BeeNetHead from "./BeeNetHead.vue";
 import BeeMe from "./BeeMe.vue";
 import {useBeeTheme} from "../js/helpers/beeTheme";
 import {useBeeShell} from "../js/helpers/useBeeShell";
+import {beeSidebarSwipeBlocked} from "../js/helpers/beeSwipe";
+import constants from "../js/constants";
 
 export default defineComponent({
 	name: "Sidebar",
@@ -259,6 +261,13 @@ export default defineComponent({
 
 			menuWidth.value = parseFloat(styles.width);
 			menuIsAbsolute.value = styles.position === "absolute";
+
+			// BeeRoom: on a phone the swipe right then closes the people list instead
+			const phone = window.innerWidth <= constants.mobileViewportPixels;
+
+			if (beeSidebarSwipeBlocked(isBee.value, store.state.userlistOpen, phone)) {
+				return;
+			}
 
 			if (
 				!store.state.sidebarOpen ||
