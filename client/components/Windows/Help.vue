@@ -7,12 +7,12 @@
 			<h1 class="title">Help</h1>
 
 			<h2 class="help-version-title">
-				<span>About BeeRoom</span>
+				<span>About {{ appName }}</span>
 			</h2>
 
 			<div class="about">
 				<p>
-					BeeRoom is the web chat for BeeIRCd, based on
+					{{ appName }} is the web chat for BeeIRCd, based on
 					<a href="https://thelounge.chat/" target="_blank" rel="noopener">The Lounge</a>
 					{{ store.state.serverConfiguration?.version }} (MIT licence).
 				</p>
@@ -580,7 +580,7 @@
 				</div>
 				<div class="description">
 					<p>
-						Send an action message to the current channel. BeeRoom will display it
+						Send an action message to the current channel. {{ appName }} will display it
 						inline, as if the message was posted in the third person.
 					</p>
 				</div>
@@ -804,6 +804,7 @@
 <script lang="ts">
 import {defineComponent, ref} from "vue";
 import {useStore} from "../../js/store";
+import {brandName} from "../../js/helpers/brand";
 import SidebarToggle from "../SidebarToggle.vue";
 
 export default defineComponent({
@@ -813,6 +814,7 @@ export default defineComponent({
 	},
 	setup() {
 		const store = useStore();
+		const appName = brandName() || "BeeRoom";
 		const isApple = navigator.platform.match(/(Mac|iPhone|iPod|iPad)/i) || false;
 		const isTouch = navigator.maxTouchPoints > 0;
 
@@ -820,6 +822,7 @@ export default defineComponent({
 			isApple,
 			isTouch,
 			store,
+			appName,
 		};
 	},
 });

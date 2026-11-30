@@ -8,7 +8,7 @@
 				class="btn"
 				@click.prevent="nativeInstallPrompt"
 			>
-				Add BeeRoom to Home screen
+				Add {{ appName }} to Home screen
 			</button>
 			<button
 				v-if="canRegisterProtocol"
@@ -82,7 +82,7 @@
 					type="text"
 					name="awayMessage"
 					class="input"
-					placeholder="Away message if BeeRoom is not open"
+					:placeholder="`Away message if ${appName} is not open`"
 				/>
 			</label>
 		</div>
@@ -105,6 +105,7 @@
 <script lang="ts">
 import {computed, defineComponent, onMounted, ref} from "vue";
 import {useStore} from "../../js/store";
+import {brandName} from "../../js/helpers/brand";
 import {BeforeInstallPromptEvent} from "../../js/types";
 
 let installPromptEvent: BeforeInstallPromptEvent | null = null;
@@ -118,6 +119,7 @@ export default defineComponent({
 	name: "GeneralSettings",
 	setup() {
 		const store = useStore();
+		const appName = brandName() || "BeeRoom";
 		const canRegisterProtocol = ref(false);
 
 		const hasInstallPromptEvent = computed(() => {
@@ -168,13 +170,14 @@ export default defineComponent({
 			const uri = document.location.origin + document.location.pathname + "?uri=%s";
 			// @ts-expect-error
 			// the third argument is deprecated but recommended for compatibility: https://developer.mozilla.org/en-US/docs/Web/API/Navigator/registerProtocolHandler
-			window.navigator.registerProtocolHandler("irc", uri, "BeeRoom");
+			window.navigator.registerProtocolHandler("irc", uri, appName);
 			// @ts-expect-error
-			window.navigator.registerProtocolHandler("ircs", uri, "BeeRoom");
+			window.navigator.registerProtocolHandler("ircs", uri, appName);
 		};
 
 		return {
 			store,
+			appName,
 			canRegisterProtocol,
 			hasInstallPromptEvent,
 			nativeInstallPrompt,

@@ -423,7 +423,7 @@ the server tab on new connection"
 					</div>
 				</template>
 				<div v-else-if="defaults.sasl === 'external'" class="connect-sasl-external">
-					<p>BeeRoom automatically generates and manages the client certificate.</p>
+					<p>{{ appName }} automatically generates and manages the client certificate.</p>
 					<p>
 						On the IRC server, you will need to tell the services to attach the
 						certificate fingerprint (certfp) to your account, for example:
@@ -531,6 +531,7 @@ import RevealPassword from "./RevealPassword.vue";
 import SidebarToggle from "./SidebarToggle.vue";
 import {computed, defineComponent, nextTick, PropType, ref, watch} from "vue";
 import {useStore} from "../js/store";
+import {brandName} from "../js/helpers/brand";
 import {ClientNetwork} from "../js/types";
 
 export type NetworkFormDefaults = Partial<ClientNetwork> & {
@@ -556,6 +557,7 @@ export default defineComponent({
 	},
 	setup(props) {
 		const store = useStore();
+		const appName = brandName() || "BeeRoom";
 		const config = ref(store.state.serverConfiguration);
 		const isLockedGuest = computed(() => !!config.value?.lockNetwork && !!config.value?.public);
 		const isBeeWelcome = computed(() => isLockedGuest.value && !!config.value?.beeWelcome);
@@ -649,6 +651,7 @@ export default defineComponent({
 
 		return {
 			store,
+			appName,
 			config,
 			isLockedGuest,
 			isBeeWelcome,

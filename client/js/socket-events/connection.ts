@@ -1,5 +1,6 @@
 import {store} from "../store";
 import socket from "../socket";
+import {brandName} from "../helpers/brand";
 
 socket.on("disconnect", handleDisconnect);
 socket.on("connect_error", handleDisconnect);
@@ -33,7 +34,9 @@ function handleDisconnect(data) {
 	if (!socket.io.reconnection()) {
 		store.commit(
 			"currentUserVisibleError",
-			`Disconnected from the server (${message}), BeeRoom does not reconnect in public mode.`
+			`Disconnected from the server (${message}), ${
+				brandName() || "BeeRoom"
+			} does not reconnect in public mode.`
 		);
 		updateLoadingMessage();
 		return;
