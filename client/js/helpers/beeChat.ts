@@ -52,7 +52,8 @@ export const beeModeChips = (modes?: string): BeeModeChip[] => {
 export type BeeView = "bubbles" | "lines";
 
 // The user's pick wins; without one, Bee Night talks in bubbles and Bee Day in
-// IRC lines. "Bee" and "BajuBesi" follow their own light or dark look.
+// IRC lines; Skinhead talks in bubbles in both its looks. "Bee" and "BajuBesi"
+// follow their own light or dark look.
 export const beeViewFor = (setting: string, theme: string, light: boolean): BeeView => {
 	if (setting === "bubbles" || setting === "lines") {
 		return setting;
@@ -62,7 +63,7 @@ export const beeViewFor = (setting: string, theme: string, light: boolean): BeeV
 		return "lines";
 	}
 
-	if (theme === "bee-night" || theme === "bee-glass") {
+	if (theme === "bee-night" || theme === "bee-glass" || theme === "skinhead") {
 		return "bubbles";
 	}
 

@@ -41,6 +41,7 @@ const beeroomThemes: Record<string, {displayName: string; themeColor: string}> =
 	"bee-glass": {displayName: "Hive Glass", themeColor: "#14110c"},
 	"bee-night": {displayName: "Bee Night", themeColor: "#090a0c"},
 	mocha: {displayName: "Catppuccin Mocha", themeColor: "#1e1e2e"},
+	skinhead: {displayName: "Skinhead", themeColor: "#16171a"},
 };
 
 function loadLocalThemes() {

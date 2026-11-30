@@ -1,0 +1,202 @@
+/* BeeRoom theme "Skinhead": the Bee layout in forum charcoal and red, for the chat
+   embedded on skinhead.com.my. Dark ("Forum Night") unless the framing page asks for
+   light ("Forum Day"): ?scheme=light|dark (the server writes data-scheme on <html>)
+   or postMessage {type:"bb-scheme"}. The device setting is not followed, so without
+   a framing page it stays dark like the forum. Boxes and buttons get 4px corners;
+   the active room and network keep a straight red bar. */
+
+/* stylelint-disable no-duplicate-selectors */
+@import "bee-night.css";
+
+/* ---------- Dark (default): Forum Night ---------- */
+:root {
+	color-scheme: dark;
+
+	--bee-bg: #16171a;
+	--bee-side: #1e2024;
+	--bee-panel: #1e2024;
+	--bee-panel2: #2a2c31;
+	--bee-line: #2f3238;
+	--bee-text: #e8e9eb;
+	--bee-muted: #9aa0a8;
+	--bee-dim: #959aa3;
+
+	/* red fill (#c4161c, white ink 6:1); red TEXT is lighter so it reads on charcoal
+	   (#ff5a5f: 4.6:1 or more on every dark panel, the active room included) */
+	--bee-yellow: #c4161c;
+	--bee-honey-text: #ff5a5f;
+	--bee-on-yellow: #fff;
+	--bee-on-honey: #fff;
+	--bee-badge-ink: #fff;
+	--bee-tint: #c4161c24;
+	--bee-hover: #ffffff08;
+	--bee-msg: #dfe1e4;
+	--bee-shadow: #0009;
+	--bee-scroll: #33363c;
+	--bee-focus-halo: #ff5a5f59;
+
+	/* rail: darker than the rooms panel, like the forum's side bar */
+	--sk-rail: #111214;
+	--bee-rail-hex: #2a2c31;
+	--bee-rail-hex-ink: #a3a8b0;
+	--bee-rail-hex-unread: #ff5a5f;
+
+	/* unread = red; a mention is the inverse (light pill, red count) so the two differ */
+	--bee-unread-bg: #c4161c;
+	--bee-unread-ink: #fff;
+	--bee-mention-bg: #e8e9eb;
+	--bee-mention-ink: #c4161c;
+
+	/* bubbles: others on charcoal, your own in red */
+	--bee-bub: #24262b;
+	--bee-own: #c4161c;
+	--bee-on-own: #fff;
+	--bee-on-own-dim: #ffd9da;
+
+	/* active room: a neutral lift plus the red bar */
+	--sk-active: #2a2c31;
+	--sk-hover: #e0242b;
+	--sk-brand-room: #e0242b; /* 18px bold name: large text, 3.5:1 */
+	--bee-chip-bg: #3a3d44;
+	--bee-card-banner: linear-gradient(120deg, #c4161c, #7a0d11);
+	--bee-red: #ff8a80;
+	--bee-rank-owner: #ff8a80;
+	--unread-marker-color: var(--bee-honey-text);
+	--overlay-bg-color: #000000b0;
+}
+
+/* ---------- Light: Forum Day, only when the framing page asks for it ---------- */
+:root[data-scheme="light"] {
+	--bee-irc-fg1: #000;
+	--bee-irc-fg2: #001f3f;
+	--bee-irc-fg5: #85144b;
+	--bee-irc-fg12: #0074d9;
+
+	color-scheme: light;
+
+	--bee-bg: #f7f7f8;
+	--bee-side: #fff;
+	--bee-panel: #fff;
+	--bee-panel2: #eceef1;
+	--bee-line: #e1e3e7;
+	--bee-text: #1c1d20;
+	--bee-muted: #5b6170;
+	--bee-dim: #5f6570;
+	--bee-yellow: #c4161c;
+	--bee-honey-text: #c4161c;
+	--bee-on-yellow: #fff;
+	--bee-on-honey: #fff;
+	--bee-tint: #c4161c14;
+	--bee-hover: #0000000a;
+	--bee-msg: #2a2c31;
+	--bee-shadow: #1c1d2026;
+	--bee-scroll: #c9ccd2;
+	--bee-focus-halo: #c4161c40;
+	--sk-rail: #e4e6ea;
+	--bee-rail-hex: #fff;
+	--bee-rail-hex-ink: #4a4f58;
+	--bee-rail-hex-unread: #b3141c;
+	--bee-rail-hex-hover: brightness(0.95);
+	--bee-unread-bg: #c4161c;
+	--bee-unread-ink: #fff;
+	--bee-mention-bg: #1c1d20;
+	--bee-mention-ink: #fff;
+	--bee-bub: #fff;
+	--bee-own: #c4161c;
+	--bee-on-own: #fff;
+	--bee-on-own-dim: #ffd9da;
+	--sk-active: #fbe9ea;
+	--sk-hover: #b3141c;
+	--sk-brand-room: #c4161c;
+	--bee-chip-bg: #eceef1;
+	--bee-green: #2d7a3e;
+	--bee-red: #b0372a;
+	--bee-logo-light: inline-block;
+	--bee-logo-dark: none;
+	--bee-nick: #3a3d45;
+	--bee-n1: #8a5a00;
+	--bee-n2: #2d7a3e;
+	--bee-n3: #a3480f;
+	--bee-n4: #2f62a8;
+	--bee-n5: #a3377f;
+	--bee-n6: #6a46b0;
+	--bee-n7: #b0372a;
+	--bee-n8: #1a6f69;
+	--overlay-bg-color: #1c1d2080;
+	--date-marker-color: var(--bee-dim);
+	--unread-marker-color: var(--bee-honey-text);
+	--bee-rank-owner: #b13428;
+	--bee-rank-halfop: #0c6e65;
+	--bee-rank-voice: #276f2f;
+	--bee-notice: #005cb0;
+	--bee-card-shadow: 0 18px 50px #1c1d2033;
+	--bee-drawer-shadow: -20px 0 50px #1c1d2040;
+}
+
+/* ---------- Red accent: white on red, a brighter red on hover ---------- */
+#sidebar.bee-shell .bee-rail { background: var(--sk-rail); }
+
+.btn:hover,
+.btn:focus,
+#connect .btn:hover,
+#sign-in .btn:hover,
+#form #submit:hover {
+	border-color: var(--sk-hover);
+	background: var(--sk-hover);
+	color: #fff;
+}
+
+#connect .btn,
+#sign-in .btn { border-color: var(--bee-yellow); }
+
+/* light: the own bubble keeps a red edge on the white page */
+:root[data-scheme="light"] #chat.bee-bubbles .msg.bee-talk.self .bee-bub { border-color: var(--bee-own); }
+
+#sidebar.bee-shell .bee-brand b { color: var(--sk-brand-room); }
+
+/* ---------- Active room and network: straight red bar ---------- */
+#sidebar.bee-shell .bee-ch { border-radius: 0; }
+#sidebar.bee-shell .bee-ch.on { background: var(--sk-active); }
+
+#sidebar.bee-shell .bee-ch.on::before,
+#sidebar.bee-shell .bee-net.on::before,
+#chat .bee-person.open::before { border-radius: 0; }
+
+/* ---------- Forum corners: 4px boxes and buttons, 3px badges ---------- */
+.btn,
+.bee-card,
+.bee-card-btn,
+.bee-flag,
+#form #input,
+#form #submit,
+#chat .bee-person,
+#chat .userlist .count input,
+#sidebar.bee-shell .bee-rail-btn,
+#sidebar.bee-shell .bee-nethead-menu,
+#sidebar.bee-shell .jump-to-input input,
+#sidebar.bee-shell .bee-kbd,
+#sidebar.bee-shell .bee-grp-add,
+#sidebar.bee-shell .bee-ch-close,
+#sidebar.bee-shell #footer button,
+#chat .bee-head .bee-mode,
+#chat .bee-head .topic-input,
+#chat .bee-head .bee-seg,
+#chat .bee-head button,
+#chat .bee-pinned,
+#chat .bee-pinned .bee-pinned-x,
+#chat .msg.bee-talk .bee-acts,
+#chat .bee-acts .bee-act,
+#chat .bee-acts .bee-pop,
+#chat .msg.bee-talk .bee-chip,
+#chat.bee-lines .messages > .msg[data-type="condensed"] > .msg { border-radius: 4px; }
+
+#sidebar.bee-shell .bee-ch-badge,
+#sidebar.bee-shell .bee-net-badge,
+#chat .bee-head .bee-seg button,
+#chat .bee-pinned .bee-pinned-count { border-radius: 3px; }
+
+#chat.bee-bubbles .msg.bee-talk .bee-bub,
+#chat.bee-bubbles .msg.bee-cont .bee-bub,
+#chat.bee-bubbles .msg.bee-talk.self .bee-bub,
+#chat.bee-bubbles .msg.bee-talk.self.bee-cont .bee-bub { border-radius: 4px; }
+#chat.bee-bubbles .msg.bee-talk .bee-quote { border-radius: 0 4px 4px 0; }
