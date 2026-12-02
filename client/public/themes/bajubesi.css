@@ -231,3 +231,549 @@ button { font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
 #chat .msg[data-type="action"] .from,
 #chat .msg[data-type="action"] .content,
 #chat .msg[data-type="action"] .user { color: var(--bee-honey-text); }
+
+/* ==========================================================================
+   Arena: the bajubesi.com.my look (straight edges, keycap avatars, rank chips,
+   NEW line, square buttons), mockup bajubesi-wordpress-web/mockups/beeroom-redesign.
+   Only this theme; the Bee layout and markup stay as they are.
+   ========================================================================== */
+:root {
+	--bb-cut: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+	--bb-cut-l: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+	--bb-cyan: #22d3ee;
+	--bb-yellow: #ffd400;
+	--bb-green: #2ea043;
+	--bee-own: var(--bee-yellow);
+
+	/* keycap colours: strong, white letters, same in light and dark */
+	--bee-hex1: #d41e27;
+	--bee-hex2: #2f6fd0;
+	--bee-hex3: #1a7f37;
+	--bee-hex4: #8250df;
+	--bee-hex5: #bf5a14;
+	--bee-hex6: #0e8a80;
+	--bee-hex7: #a3377f;
+	--bee-hex8: #a37f05;
+	--bee-on-hex: #fff;
+}
+
+/* straight edges everywhere; presence and typing dots stay round */
+html body *,
+html body *::before,
+html body *::after { border-radius: 0 !important; }
+
+html body .bee-dot,
+html body .bee-nethead-dot,
+html body .bee-typing-dots i,
+html body .bee-brand img { border-radius: 50% !important; }
+
+/* ---------- keycap avatars instead of hexagons ---------- */
+html .bee-hex {
+	width: 32px;
+	height: 32px;
+	clip-path: none;
+	border-radius: 4px !important;
+	color: #fff;
+	font: 700 14px/1 "Chakra Petch", sans-serif;
+	box-shadow: inset 0 -3px 0 rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+
+html #chat .msg.bee-talk {
+	grid-template-columns: 32px auto 1fr;
+	column-gap: 12px;
+}
+html #chat .msg.bee-talk .bee-hex { margin-top: 3px; }
+
+html .bee-avatar .bee-hex,
+html #footer .bee-hex {
+	width: 28px;
+	height: 28px;
+	font-size: 12.5px;
+	border-radius: 3px !important;
+}
+
+/* ---------- messages: flat "Arena" lines (the first view), no bubbles ---------- */
+html #chat.bee-bubbles .msg.bee-talk { padding: 2px 18px; }
+html #chat.bee-bubbles .msg.bee-talk.bee-first { padding-top: 9px; }
+
+html #chat.bee-bubbles .msg.bee-talk .bee-bub {
+	display: inline;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--bee-msg);
+}
+
+html #chat .msg.bee-talk .content {
+	font-size: 14.5px;
+	line-height: 1.45;
+}
+
+html #chat .msg.bee-talk .from .user {
+	color: var(--bee-text) !important;
+	font: 700 14.5px "Chakra Petch", sans-serif;
+}
+
+html #chat .msg.bee-talk .time {
+	color: var(--bee-dim);
+	font: 11.5px "JetBrains Mono", monospace;
+}
+
+/* your own lines: same place as everyone's, marked by a red rail (a mention also gets a tint) */
+html #chat.bee-bubbles .msg.bee-talk.self {
+	grid-template-columns: 32px auto 1fr;
+	box-shadow: inset 3px 0 0 var(--bee-yellow);
+	background: none;
+}
+html #chat.bee-bubbles .msg.bee-talk.self .bee-hex { display: inline-grid; }
+html #chat.bee-bubbles .msg.bee-talk.self.bee-cont .bee-hex { display: none; }
+
+html #chat.bee-bubbles .msg.bee-talk.self > .from {
+	position: static;
+	width: auto;
+	height: auto;
+	overflow: visible;
+	clip-path: none;
+}
+
+html #chat.bee-bubbles .msg.bee-talk.self.bee-cont > .from {
+	width: 0;
+	overflow: hidden;
+}
+
+html #chat.bee-bubbles .msg.bee-talk.self .content {
+	grid-column: 2 / -1;
+	grid-row: 2;
+	text-align: left;
+}
+html #chat.bee-bubbles .msg.bee-talk.self.bee-cont .content { grid-row: 1; }
+
+html #chat.bee-bubbles .msg.bee-talk.self .bee-bub {
+	background: none;
+	color: var(--bee-msg);
+}
+
+html #chat.bee-bubbles .msg.bee-talk.self .bee-bub a {
+	color: var(--bee-honey-text);
+	text-decoration: none;
+}
+
+html #chat.bee-bubbles .msg.bee-talk.self .bee-bub .user {
+	color: var(--bee-honey-text);
+	text-decoration: none;
+}
+
+html #chat.bee-bubbles .msg.bee-talk.self > .time {
+	position: static;
+	width: auto;
+	visibility: visible;
+	grid-column: 3;
+	grid-row: 1;
+	justify-self: start;
+	text-align: left;
+}
+
+html #chat.bee-bubbles .msg.bee-talk.self.bee-cont > .time {
+	position: absolute;
+	width: 52px;
+	visibility: hidden;
+}
+html #chat.bee-bubbles .msg.bee-talk.self.bee-cont:hover > .time { visibility: visible; }
+
+html #chat.bee-bubbles .msg.bee-talk.self .bee-reactions,
+html #chat.bee-bubbles .msg.bee-talk.self .preview { justify-content: flex-start; }
+
+html #chat.bee-bubbles .msg.bee-talk.self > .bee-acts {
+	right: 14px;
+	left: auto;
+}
+
+/* a mention of you: red tint and a red rail; your name in red */
+html #chat .msg.bee-talk.highlight {
+	background: var(--bee-tint);
+	box-shadow: inset 3px 0 0 var(--bee-honey-text);
+}
+
+html #chat .msg.bee-talk.highlight .content .user {
+	color: var(--bee-honey-text);
+	font-weight: 700;
+}
+html #chat.bee-bubbles .msg.bee-talk.highlight .bee-bub { border: 0; }
+
+/* links and channel names in the accent colour */
+html #chat .msg .content a,
+html #chat .msg .content .inline-channel { color: var(--bee-honey-text); }
+
+/* reactions: square chips */
+html #chat .msg.bee-talk .bee-chip {
+	clip-path: var(--bb-cut);
+	font-family: "Chakra Petch", sans-serif;
+	font-weight: 600;
+}
+
+/* ---------- ranks as chips (OWNER, ADMIN, MOD, HELPER, VIP) ---------- */
+html #chat .msg.bee-talk .from { gap: 0; }
+html #chat.bee-bubbles .msg.bee-talk .from .bee-rk { order: 2; }
+html #chat.bee-bubbles .msg.bee-talk .from .user { order: 1; }
+
+html #chat.bee-bubbles .msg.bee-talk .from .bee-rk {
+	align-self: center;
+	margin: 0 0 0 7px;
+	padding: 0 5px;
+	font-size: 0;
+	line-height: 15px;
+	clip-path: var(--bb-cut);
+}
+html #chat.bee-bubbles .msg.bee-talk .from .bee-rk { margin-left: 8px; }
+
+html #chat.bee-bubbles .msg.bee-talk .from .bee-rk::after {
+	font: 700 9.5px/15px "Chakra Petch", sans-serif;
+	letter-spacing: 0.1em;
+}
+
+html #chat.bee-bubbles .bee-rk-owner {
+	background: #d41e27;
+	color: #fff !important;
+}
+html #chat.bee-bubbles .bee-rk-owner::after { content: "OWNER"; }
+
+html #chat.bee-bubbles .bee-rk-admin {
+	background: #d41e27;
+	color: #fff !important;
+}
+html #chat.bee-bubbles .bee-rk-admin::after { content: "ADMIN"; }
+
+html #chat.bee-bubbles .bee-rk-op {
+	background: var(--bb-cyan);
+	color: #0b0c0f !important;
+}
+html #chat.bee-bubbles .bee-rk-op::after { content: "MOD"; }
+
+html #chat.bee-bubbles .bee-rk-halfop {
+	background: #0e8a80;
+	color: #fff !important;
+}
+html #chat.bee-bubbles .bee-rk-halfop::after { content: "HELPER"; }
+
+html #chat.bee-bubbles .bee-rk-voice {
+	background: var(--bb-yellow);
+	color: #15171c !important;
+}
+html #chat.bee-bubbles .bee-rk-voice::after { content: "VIP"; }
+
+/* the people list: the group keeps its name, each row gets the chip on the right */
+html .bee-people-label .bee-rk,
+html .bee-person-nick .bee-rk { display: none !important; }
+html .bee-people-group .bee-person .bee-person-nick { color: var(--bee-text) !important; }
+
+html .bee-people-group.bee-rank-owner .bee-person::after,
+html .bee-people-group.bee-rank-admin .bee-person::after,
+html .bee-people-group.bee-rank-op .bee-person::after,
+html .bee-people-group.bee-rank-halfop .bee-person::after,
+html .bee-people-group.bee-rank-voice .bee-person::after {
+	margin-left: auto;
+	padding: 0 5px;
+	font: 700 9.5px/15px "Chakra Petch", sans-serif;
+	letter-spacing: 0.1em;
+	clip-path: var(--bb-cut);
+}
+
+html .bee-people-group.bee-rank-owner .bee-person::after {
+	content: "OWNER";
+	background: #d41e27;
+	color: #fff;
+}
+
+html .bee-people-group.bee-rank-admin .bee-person::after {
+	content: "ADMIN";
+	background: #d41e27;
+	color: #fff;
+}
+
+html .bee-people-group.bee-rank-op .bee-person::after {
+	content: "MOD";
+	background: var(--bb-cyan);
+	color: #0b0c0f;
+}
+
+html .bee-people-group.bee-rank-halfop .bee-person::after {
+	content: "HELPER";
+	background: #0e8a80;
+	color: #fff;
+}
+
+html .bee-people-group.bee-rank-voice .bee-person::after {
+	content: "VIP";
+	background: var(--bb-yellow);
+	color: #15171c;
+}
+
+/* BOT chip and the like */
+html .bee-flag {
+	padding: 0 5px;
+	border: 0;
+	background: var(--bee-line);
+	color: var(--bee-text);
+	font: 700 9.5px/15px "Chakra Petch", sans-serif;
+	letter-spacing: 0.1em;
+	clip-path: var(--bb-cut);
+}
+
+/* ---------- people list ---------- */
+html .bee-people-head b {
+	font: 700 13px "Chakra Petch", sans-serif;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+html .bee-people-label {
+	font-family: "Chakra Petch", sans-serif;
+	letter-spacing: 0.12em;
+	color: var(--bee-dim);
+}
+
+html .bee-person {
+	font-family: "Chakra Petch", sans-serif;
+	font-weight: 600;
+}
+
+html .bee-person.active,
+html .bee-person.open { box-shadow: inset 3px 0 0 var(--bee-yellow); }
+
+/* ---------- day line and the NEW line ---------- */
+html #chat .date-marker-text {
+	font: 700 10.5px "Chakra Petch", sans-serif;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+html #chat .unread-marker { border-top-color: var(--bb-cyan); }
+
+html #chat .unread-marker-text {
+	font-size: 0;
+	background: none;
+}
+
+html #chat .unread-marker-text::before {
+	content: "NEW";
+	display: inline-block;
+	padding: 1px 8px;
+	background: var(--bb-cyan);
+	color: #0b0c0f;
+	font: 700 10.5px/16px "Chakra Petch", sans-serif;
+	letter-spacing: 0.12em;
+	clip-path: var(--bb-cut);
+}
+
+/* ---------- room header ---------- */
+html #chat .bee-head .title { font: 700 20px "Chakra Petch", sans-serif; }
+html #chat .bee-head .bee-mode { display: none; }
+
+html #chat .bee-head .bee-seg {
+	border: 1px solid var(--bee-line);
+	padding: 0;
+	gap: 0;
+	background: none;
+}
+
+html #chat .bee-head .bee-seg button {
+	font-size: 0;
+	padding: 0 11px;
+	height: 32px;
+}
+
+html #chat .bee-head .bee-seg button::after {
+	font: 700 11px "Chakra Petch", sans-serif;
+	letter-spacing: 0.08em;
+}
+html #chat .bee-head .bee-seg button:first-child::after { content: "ARENA"; }
+html #chat .bee-head .bee-seg button:last-child::after { content: "IRC"; }
+
+html #chat .bee-head .bee-seg button.on {
+	background: var(--bee-text);
+	color: var(--bee-bg);
+}
+
+html #chat .bee-head > button,
+html #chat .bee-head .rt { border: 1px solid var(--bee-line); }
+
+html #chat .bee-head .rt.on {
+	background: var(--bee-yellow);
+	border-color: var(--bee-yellow);
+	color: #fff;
+}
+
+/* pinned bar: yellow rail like the site's FREE chip */
+html #chat .bee-pinbar { border-left: 3px solid var(--bb-yellow) !important; }
+
+/* ---------- sidebar ---------- */
+html #sidebar.bee-shell .bee-grp {
+	font-family: "Chakra Petch", sans-serif;
+	letter-spacing: 0.12em;
+	gap: 8px;
+}
+
+html #sidebar.bee-shell .bee-ch {
+	margin: 0;
+	padding: 7px 14px 7px 16px;
+	font: 600 14px "Chakra Petch", sans-serif;
+}
+html #sidebar.bee-shell .bee-ch.on { box-shadow: inset 3px 0 0 var(--bee-yellow); }
+html #sidebar.bee-shell .bee-ch.on::before { display: none; }
+html #sidebar.bee-shell .bee-ch-hash { font-family: "JetBrains Mono", monospace; }
+
+html #sidebar .badge {
+	padding: 0 6px;
+	font: 700 11px/17px "Chakra Petch", sans-serif;
+	clip-path: var(--bb-cut);
+}
+
+html #sidebar .bee-brand span {
+	font: 700 16px "Chakra Petch", sans-serif;
+	letter-spacing: 0.01em;
+}
+html #sidebar .bee-nethead-name { font-weight: 700; }
+
+/* the server address and ping mean nothing to a reader: just say it is live */
+html #sidebar .bee-nethead-line { font-size: 0 !important; }
+
+html #sidebar .bee-nethead-line::after {
+	content: "Live on irc.bajubesi.org";
+	font-size: 12px !important;
+}
+
+/* before joining: a friendlier empty sidebar */
+html #sidebar .empty { font-size: 0; }
+
+html #sidebar .empty::before {
+	content: "Pick a nick to join. Rooms and people show up here.";
+	display: block;
+	padding: 0 18px;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+/* ---------- composer ---------- */
+html #form #nick {
+	font: 700 13px "Chakra Petch", sans-serif;
+	color: var(--bee-text);
+}
+
+html #form #input {
+	background: var(--bee-bg);
+	border-color: var(--bee-line);
+}
+
+html #form:focus-within #input,
+html #form:focus-within #nick { border-color: var(--bee-yellow); }
+
+html #form #submit {
+	width: auto;
+	min-width: 46px;
+	padding: 0 14px;
+}
+
+/* ---------- welcome card inside a room ---------- */
+html #chat .bee-welcome { border-left: 3px solid var(--bee-yellow); }
+html #chat .bee-welcome-title { font-family: "Chakra Petch", sans-serif; }
+
+/* ---------- join page: "Join the conversation." ---------- */
+html #connect .container {
+	width: 100%;
+	max-width: 520px;
+	min-width: 0;
+	padding-top: 34px;
+	box-sizing: border-box;
+}
+html #connect .bee-room-locked { min-width: 0; }
+
+html #connect .bee-room-locked span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (max-width: 479px) {
+	html #connect h1.title::before,
+	html #connect h1.title::after { font-size: 36px; }
+}
+
+html #connect .container::before {
+	content: "● LIVE · BAJUBESI CHAT";
+	display: block;
+	margin-bottom: 10px;
+	color: var(--bee-honey-text);
+	font: 700 12px "Chakra Petch", sans-serif;
+	letter-spacing: 0.14em;
+}
+
+html #connect h1.title {
+	margin: 0 0 18px;
+	font-size: 0;
+	line-height: 1;
+}
+
+html #connect h1.title::before,
+html #connect h1.title::after {
+	font: 700 46px/1.02 "Chakra Petch", sans-serif;
+	letter-spacing: -0.005em;
+}
+
+html #connect h1.title::before {
+	content: "Join the ";
+	color: var(--bee-text);
+}
+
+html #connect h1.title::after {
+	content: "conversation.";
+	color: var(--bee-honey-text);
+}
+html #connect .bee-welcome-card { border-left-width: 3px; }
+html #connect .bee-welcome-title { font-family: "Chakra Petch", sans-serif; }
+
+html #connect .connect-row {
+	display: block;
+	margin-bottom: 14px;
+}
+
+html #connect .connect-row > label {
+	display: block;
+	width: auto;
+	margin-bottom: 6px;
+	color: var(--bee-muted);
+	font: 700 11px "Chakra Petch", sans-serif;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+html #connect .connect-row .input-wrap,
+html #connect .connect-row .input { width: 100%; }
+
+html #connect input.nick {
+	height: 50px;
+	padding: 0 14px;
+	font: 700 18px "Chakra Petch", sans-serif;
+	background: var(--bee-bg);
+}
+
+html #connect input.nick:focus {
+	border-color: var(--bee-yellow);
+	box-shadow: 0 0 0 3px var(--bee-focus-halo);
+}
+html #connect .bee-room-locked { font: 700 14px "Chakra Petch", sans-serif; }
+
+html #connect .connect-row .tls {
+	font-size: 13px;
+	color: var(--bee-muted);
+}
+
+html #connect .btn {
+	width: 100%;
+	height: 54px;
+	margin-top: 6px;
+	font: 700 15px "Chakra Petch", sans-serif;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	clip-path: var(--bb-cut-l);
+}
+html #connect { background: radial-gradient(700px 320px at 0 0, var(--bee-tint), transparent 70%), var(--bee-bg); }

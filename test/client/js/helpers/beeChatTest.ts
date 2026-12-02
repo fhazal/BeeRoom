@@ -49,11 +49,15 @@ describe("Bee chat view", function () {
 		expect(beeViewFor("lines", "skinhead", false)).to.equal("lines");
 	});
 
-	it("follows light or dark on Bee and BajuBesi", function () {
+	it("defaults to the first view on BajuBesi in light and dark", function () {
+		expect(beeViewFor("", "bajubesi", true)).to.equal("bubbles");
+		expect(beeViewFor("whatever", "bajubesi", false)).to.equal("bubbles");
+		expect(beeViewFor("lines", "bajubesi", true)).to.equal("lines");
+	});
+
+	it("follows light or dark on Bee", function () {
 		expect(beeViewFor("", "bee", true)).to.equal("lines");
 		expect(beeViewFor("", "bee", false)).to.equal("bubbles");
-		expect(beeViewFor("", "bajubesi", true)).to.equal("lines");
-		expect(beeViewFor("whatever", "bajubesi", false)).to.equal("bubbles");
 	});
 });
 
