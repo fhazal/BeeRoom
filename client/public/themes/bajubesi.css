@@ -199,6 +199,9 @@ button { font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
 
 #sidebar .logo-container::after { content: "BajuBesi Chat"; }
 
+/* The join form already fills the page on the embedded chat; no second Connect button */
+#sidebar .empty .empty-connect { display: none; }
+
 /* ---------- Red accent: white on red, darker red on hover ---------- */
 #sidebar .badge.highlight,
 #form #submit,
