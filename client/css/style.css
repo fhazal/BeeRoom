@@ -800,6 +800,11 @@ background on hover (unless active) */
 	color: var(--bee-on-yellow, #111);
 }
 
+/* Phone tabs (BeeTabs.vue): off unless a theme turns them on */
+.bee-tabs {
+	display: none;
+}
+
 #help .back-to-connect,
 #settings .back-to-connect {
 	display: block;

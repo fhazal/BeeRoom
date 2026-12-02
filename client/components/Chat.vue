@@ -123,6 +123,7 @@
 		<BeeTyping v-if="isBee" :channel="channel" />
 		<BeeReplyBar v-if="isBee && channel.beeReply" :channel="channel" />
 		<ChatInput :network="network" :channel="channel" />
+		<BeeTabs v-if="isBee" :channel="channel" />
 	</div>
 </template>
 
@@ -136,6 +137,7 @@ import BeeReplyBar from "./BeeReplyBar.vue";
 import BeeChatHeader from "./BeeChatHeader.vue";
 import BeePinned from "./BeePinned.vue";
 import BeeTyping from "./BeeTyping.vue";
+import BeeTabs from "./BeeTabs.vue";
 import ChatUserList from "./ChatUserList.vue";
 import SidebarToggle from "./SidebarToggle.vue";
 import MessageSearchForm from "./MessageSearchForm.vue";
@@ -159,6 +161,7 @@ export default defineComponent({
 		ChatInput,
 		BeeReplyBar,
 		BeeTyping,
+		BeeTabs,
 		BeeChatHeader,
 		BeePinned,
 		ChatUserList,
