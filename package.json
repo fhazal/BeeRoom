@@ -2,7 +2,7 @@
   "name": "thelounge",
   "description": "The self-hosted Web IRC client",
   "version": "4.5.2",
-  "beeroom": "1.2.1",
+  "beeroom": "1.2.2",
   "type": "commonjs",
   "preferGlobal": true,
   "bin": {
