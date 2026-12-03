@@ -19,7 +19,14 @@ export const brandImg = (file: string): string => {
 // The site header some brands show above the chat (config brand.home / brand.nav). The
 // server checks the links and writes them on <html> as data-brand-site (JSON); without
 // it there is no header and everything stays as it was.
-export type BrandSiteItem = {label: string; href: string; current: boolean; accent: boolean};
+export type BrandSiteItem = {
+	label: string;
+	href: string;
+	current: boolean;
+	accent: boolean;
+	icon: string;
+	divider: boolean;
+};
 export type BrandSiteLink = {label: string; href: string};
 export type BrandSite = {
 	home: string;
@@ -54,6 +61,8 @@ export const brandSite = (): BrandSite | null => {
 				href: typeof item.href === "string" ? item.href : "",
 				current: item.current === true,
 				accent: item.accent === true,
+				icon: typeof item.icon === "string" ? item.icon : "",
+				divider: item.divider === true,
 			}));
 
 		const links = (Array.isArray(parsed.foot?.links) ? parsed.foot?.links : []) as Record<

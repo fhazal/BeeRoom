@@ -204,6 +204,32 @@ describe("brand site header", () => {
 		expect(out).to.contain("&lt;b>");
 	});
 
+	it("keeps only known nav icons and the divider flag", () => {
+		const site = configuredBrandSite({
+			nav: [
+				{label: "A", href: "/a", icon: "sparkles"},
+				{label: "B", href: "/b", icon: "skull"},
+				{label: "C", href: "/c", icon: 5},
+				{label: "D", href: "/d", icon: "book-open", divider: true},
+				{label: "E", href: "/e", divider: "yes"},
+			],
+		});
+		expect(site?.nav.map((n) => n.icon)).to.deep.equal([
+			"sparkles",
+			undefined,
+			undefined,
+			"book-open",
+			undefined,
+		]);
+		expect(site?.nav.map((n) => n.divider)).to.deep.equal([
+			undefined,
+			undefined,
+			undefined,
+			true,
+			undefined,
+		]);
+	});
+
 	it("is off when every link was dropped, and caps the list at 12", () => {
 		expect(configuredBrandSite({nav: [{label: "x", href: "ftp://x"}]})).to.equal(null);
 		expect(configuredBrandSite({nav: "nope"})).to.equal(null);

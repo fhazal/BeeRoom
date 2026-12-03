@@ -78,6 +78,20 @@ describe("brand", () => {
 		});
 	});
 
+	it("reads nav icons and dividers, and leaves them empty when absent", () => {
+		document.documentElement.dataset.brandSite = JSON.stringify({
+			nav: [
+				{label: "Docs", href: "/docs/", icon: "book-open", divider: true},
+				{label: "Chat", href: "", current: true},
+			],
+		});
+		const site = brandSite();
+		expect(site?.nav.map((n) => [n.icon, n.divider])).to.deep.equal([
+			["book-open", true],
+			["", false],
+		]);
+	});
+
 	it("takes the room name for the heading from the join list", () => {
 		expect(firstChannel("#beeircd")).to.equal("#beeircd");
 		expect(firstChannel("#a, #b")).to.equal("#a");

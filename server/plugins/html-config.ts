@@ -15,7 +15,14 @@ export function allowedFrameAncestors(): string[] {
 
 export type BrandSite = {
 	home: string;
-	nav: {label: string; href: string; current: boolean; accent: boolean}[];
+	nav: {
+		label: string;
+		href: string;
+		current: boolean;
+		accent: boolean;
+		icon?: string;
+		divider?: boolean;
+	}[];
 	note: string;
 	foot: {text: string; links: {label: string; href: string}[]};
 };
@@ -28,6 +35,18 @@ const safeHref = (href: unknown): string =>
 	typeof href === "string" && /^(https?:\/\/|\/(?!\/)|#)[^\s"'<>\\]*$/i.test(href.trim())
 		? href.trim()
 		: "";
+
+// The Lucide icons a nav item may name (drawn by BeeSiteHeader.vue); anything else is dropped.
+export const BRAND_NAV_ICONS = [
+	"sparkles",
+	"layers",
+	"columns-2",
+	"activity",
+	"radio",
+	"book-open",
+	"message-circle",
+	"download",
+];
 
 // The site header some brands show above the chat (config brand.home and brand.nav): the
 // logo's link and the list of links. Items with an unsafe or missing link are dropped,
@@ -50,7 +69,22 @@ export function configuredBrandSite(brand: {
 		const current = item?.current === true;
 
 		if (label && (href || current)) {
-			nav.push({label, href, current, accent: item.accent === true});
+			const entry: BrandSite["nav"][number] = {
+				label,
+				href,
+				current,
+				accent: item.accent === true,
+			};
+
+			if (typeof item.icon === "string" && BRAND_NAV_ICONS.includes(item.icon)) {
+				entry.icon = item.icon;
+			}
+
+			if (item.divider === true) {
+				entry.divider = true;
+			}
+
+			nav.push(entry);
 		}
 	}
 

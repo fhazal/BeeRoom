@@ -3,10 +3,16 @@
 	     when the server wrote data-brand-site on <html>; the look comes from the theme. -->
 	<header :class="['bee-site-header', {slim, open}]">
 		<a v-if="site.home" class="bee-site-brand" :href="site.home" :aria-label="name">
-			<img :src="brandImg('logo.svg')" alt="" />
+			<span v-if="slim" class="bee-site-mark"
+				><img :src="brandImg('logo.svg')" alt=""
+			/></span>
+			<img v-else :src="brandImg('logo.svg')" alt="" />
 		</a>
 		<span v-else class="bee-site-brand">
-			<img :src="brandImg('logo.svg')" :alt="name" />
+			<span v-if="slim" class="bee-site-mark"
+				><img :src="brandImg('logo.svg')" :alt="name"
+			/></span>
+			<img v-else :src="brandImg('logo.svg')" :alt="name" />
 		</span>
 		<button
 			type="button"
@@ -30,19 +36,45 @@
 			</svg>
 		</button>
 		<nav id="bee-site-nav" class="bee-site-nav" aria-label="Site">
-			<template v-for="item in site.nav" :key="item.label">
-				<a
-					v-if="item.href"
-					:href="item.href"
-					:class="{current: item.current, accent: item.accent}"
-					:aria-current="item.current ? 'page' : undefined"
-					@click="open = false"
-					>{{ item.label }}</a
-				>
-				<span v-else class="current" aria-current="page"
-					><i class="bee-site-dot" aria-hidden="true"></i>{{ item.label }}</span
-				>
-			</template>
+			<div class="bee-site-dock">
+				<template v-for="item in links" :key="item.label">
+					<i v-if="item.divider" class="bee-site-sep" aria-hidden="true"></i>
+					<a
+						v-if="item.href"
+						:href="item.href"
+						:class="{current: item.current}"
+						:aria-current="item.current ? 'page' : undefined"
+						@click="open = false"
+					>
+						<svg v-if="icons[item.icon]" class="bee-site-icon" v-bind="iconAttrs">
+							<path v-for="d in icons[item.icon]" :key="d" :d="d" />
+						</svg>
+						<span>{{ item.label }}</span>
+					</a>
+					<span
+						v-else
+						:class="{current: item.current}"
+						:aria-current="item.current ? 'page' : undefined"
+					>
+						<svg v-if="icons[item.icon]" class="bee-site-icon" v-bind="iconAttrs">
+							<path v-for="d in icons[item.icon]" :key="d" :d="d" />
+						</svg>
+						<span>{{ item.label }}</span>
+					</span>
+				</template>
+			</div>
+			<a
+				v-for="item in actions"
+				:key="item.label"
+				class="accent"
+				:href="item.href"
+				@click="open = false"
+			>
+				<span>{{ item.label }}</span>
+				<svg v-if="icons[item.icon]" class="bee-site-icon" v-bind="iconAttrs">
+					<path v-for="d in icons[item.icon]" :key="d" :d="d" />
+				</svg>
+			</a>
 		</nav>
 	</header>
 </template>
@@ -51,13 +83,14 @@
 import {computed, defineComponent, onBeforeUnmount, onMounted, PropType, ref, watch} from "vue";
 import {useRoute} from "vue-router";
 import {brandImg, brandName, BrandSite} from "../js/helpers/brand";
+import brandIcons from "../js/helpers/brandIcons";
 
 export default defineComponent({
 	name: "BeeSiteHeader",
 	props: {
 		site: {type: Object as PropType<BrandSite>, required: true},
 	},
-	setup() {
+	setup(props) {
 		const route = useRoute();
 		const open = ref(false);
 
@@ -81,7 +114,22 @@ export default defineComponent({
 		onMounted(() => document.addEventListener("keydown", onKey));
 		onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 
-		return {open, slim, name, brandImg};
+		// The normal links go in the dock; accent links (Download) stand outside it as a button
+		const links = computed(() => props.site.nav.filter((item) => !(item.accent && item.href)));
+		const actions = computed(() => props.site.nav.filter((item) => item.accent && item.href));
+		const iconAttrs = {
+			viewBox: "0 0 24 24",
+			width: 17,
+			height: 17,
+			fill: "none",
+			stroke: "currentColor",
+			"stroke-width": 2,
+			"stroke-linecap": "round",
+			"stroke-linejoin": "round",
+			"aria-hidden": "true",
+		};
+
+		return {open, slim, name, brandImg, links, actions, icons: brandIcons, iconAttrs};
 	},
 });
 </script>
