@@ -605,6 +605,18 @@ p {
 	height: 100%;
 }
 
+/* A brand's site header (BeeSiteHeader.vue, config brand.nav) sits above the viewport */
+html[data-brand-site] #app {
+	display: flex;
+	flex-direction: column;
+}
+
+html[data-brand-site] #viewport {
+	flex: 1 1 0;
+	min-height: 0;
+	height: auto;
+}
+
 #form button,
 .header button,
 .reveal-password span {

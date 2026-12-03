@@ -72,6 +72,11 @@ export const beeViewFor = (setting: string, theme: string, light: boolean): BeeV
 		return "bubbles";
 	}
 
+	// BeeIRCd: IRC lines in both looks, like the site's own chat window
+	if (theme === "beeircd") {
+		return "lines";
+	}
+
 	return light ? "lines" : "bubbles";
 };
 

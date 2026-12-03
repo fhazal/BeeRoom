@@ -73,11 +73,23 @@ type Ldap = {
 
 type TlsOptions = any;
 
+// One link in the site header some brands show above the chat (config `brand.nav`).
+type BrandNavItem = {
+	label: string;
+	href?: string;
+	current?: boolean;
+	accent?: boolean;
+};
+
 // BeeRoom: a deployment's own name and logo (config `brand`).
 type Brand = {
 	name: string;
 	logo?: string;
 	color?: string;
+	home?: string;
+	nav?: BrandNavItem[];
+	note?: string;
+	footer?: {text?: string; links?: {label: string; href: string}[]};
 };
 
 type Debug = {

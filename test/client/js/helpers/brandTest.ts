@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
 import {expect} from "vitest";
-import {brandImg, brandName, splitBrandName} from "../../../../client/js/helpers/brand";
+import {
+	brandImg,
+	brandName,
+	brandSite,
+	firstChannel,
+	splitBrandName,
+} from "../../../../client/js/helpers/brand";
 
 describe("brand", () => {
 	afterEach(() => {
 		delete document.documentElement.dataset.brand;
 		delete document.documentElement.dataset.brandLogo;
+		delete document.documentElement.dataset.brandSite;
 	});
 
 	it("splits a trailing Room off the name", () => {
@@ -32,5 +39,51 @@ describe("brand", () => {
 		expect(brandImg("logo-transparent-bg.svg")).to.equal(
 			"img/skinroom/logo-transparent-bg.svg"
 		);
+	});
+
+	it("has no site header unless the server wrote one", () => {
+		expect(brandSite()).to.equal(null);
+		document.documentElement.dataset.brandSite = "not json";
+		expect(brandSite()).to.equal(null);
+		document.documentElement.dataset.brandSite = JSON.stringify({home: "/", nav: []});
+		expect(brandSite()).to.equal(null);
+	});
+
+	it("reads the site header links the server wrote", () => {
+		document.documentElement.dataset.brandSite = JSON.stringify({
+			home: "https://beeircd.org/",
+			nav: [
+				{label: "Docs", href: "https://beeircd.org/docs/", current: false, accent: false},
+				{label: "Chat", href: "", current: true, accent: false},
+				{label: "", href: "/x"},
+				{label: "Download", href: "#get", accent: true},
+			],
+			note: "Runs on BeeRoom",
+			foot: {
+				text: "\u00A9 Labs",
+				links: [{label: "GitHub", href: "https://x.test/"}, {label: "bad"}],
+			},
+		});
+		const site = brandSite();
+		expect(site?.home).to.equal("https://beeircd.org/");
+		expect(site?.nav.map((n) => [n.label, n.current, n.accent])).to.deep.equal([
+			["Docs", false, false],
+			["Chat", true, false],
+			["Download", false, true],
+		]);
+		expect(site?.note).to.equal("Runs on BeeRoom");
+		expect(site?.foot).to.deep.equal({
+			text: "\u00A9 Labs",
+			links: [{label: "GitHub", href: "https://x.test/"}],
+		});
+	});
+
+	it("takes the room name for the heading from the join list", () => {
+		expect(firstChannel("#beeircd")).to.equal("#beeircd");
+		expect(firstChannel("#a, #b")).to.equal("#a");
+		expect(firstChannel("&local")).to.equal("&local");
+		expect(firstChannel("")).to.equal("");
+		expect(firstChannel(undefined)).to.equal("");
+		expect(firstChannel("nochannel")).to.equal("");
 	});
 });

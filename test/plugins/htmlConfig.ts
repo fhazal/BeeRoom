@@ -6,6 +6,7 @@ import {
 	brandManifest,
 	brandPushIcons,
 	configuredBrand,
+	configuredBrandSite,
 	injectServerConfig,
 } from "../../server/plugins/html-config";
 
@@ -118,5 +119,95 @@ describe("injectServerConfig brand", () => {
 		for (const icon of out.icons) {
 			expect(icon.src.startsWith("img/skinroom/")).to.equal(true);
 		}
+	});
+});
+
+describe("brand site header", () => {
+	const page = fs.readFileSync(path.join(__dirname, "..", "..", "client", "index.html"), "utf-8");
+	let saved: ConfigType["brand"];
+
+	beforeEach(() => {
+		saved = Config.values.brand;
+	});
+
+	afterEach(() => {
+		Config.values.brand = saved;
+	});
+
+	it("is off without nav: no attribute, brand as before", () => {
+		Config.values.brand = {name: "SkinRoom", logo: "skinroom", home: "https://x.test/"};
+		expect(configuredBrand()?.site).to.equal(null);
+		expect(injectServerConfig(page)).to.not.contain("data-brand-site");
+		Config.values.brand = {name: "SkinRoom", nav: []};
+		expect(configuredBrand()?.site).to.equal(null);
+	});
+
+	it("writes the checked links on <html>", () => {
+		Config.values.brand = {
+			name: "BeeIRCd Chat",
+			logo: "beeircd",
+			home: "https://beeircd.org/",
+			nav: [
+				{label: "Docs", href: "https://beeircd.org/docs/"},
+				{label: "Chat", current: true},
+				{label: "Download", href: "https://beeircd.org/#get", accent: true},
+			],
+			note: "Runs on BeeRoom",
+			footer: {text: "(c) Labs", links: [{label: "GitHub", href: "https://github.com/x/y"}]},
+		};
+		const out = injectServerConfig(page);
+		const match = /data-brand-site="([^"]*)"/.exec(out);
+		expect(match).to.not.equal(null);
+		const site = JSON.parse((match as RegExpExecArray)[1].replace(/&quot;/g, '"'));
+		expect(site.home).to.equal("https://beeircd.org/");
+		expect(site.nav).to.deep.equal([
+			{label: "Docs", href: "https://beeircd.org/docs/", current: false, accent: false},
+			{label: "Chat", href: "", current: true, accent: false},
+			{label: "Download", href: "https://beeircd.org/#get", current: false, accent: true},
+		]);
+		expect(site.note).to.equal("Runs on BeeRoom");
+		expect(site.foot).to.deep.equal({
+			text: "(c) Labs",
+			links: [{label: "GitHub", href: "https://github.com/x/y"}],
+		});
+	});
+
+	it("drops unsafe or incomplete links and escapes what it writes", () => {
+		const site = configuredBrandSite({
+			home: "javascript:alert(1)",
+			nav: [
+				{label: "Bad", href: "javascript:alert(1)"},
+				{label: "Proto", href: "//evil.test/"},
+				{label: "Quote", href: 'https://x.test/"><script>'},
+				{label: "No link"},
+				{label: "", href: "/x"},
+				{label: "Path", href: "/docs/"},
+				{label: "Anchor", href: "#get"},
+				{label: "Here", current: true},
+				"junk",
+				null,
+			],
+			footer: {
+				links: [
+					{label: "Bad", href: "data:text/html,x"},
+					{label: "Ok", href: "/ok"},
+				],
+			},
+		});
+		expect(site?.home).to.equal("");
+		expect(site?.nav.map((n) => n.label)).to.deep.equal(["Path", "Anchor", "Here"]);
+		expect(site?.foot.links).to.deep.equal([{label: "Ok", href: "/ok"}]);
+
+		Config.values.brand = {name: "X", nav: [{label: 'A"<b>', href: "/a"}]};
+		const out = injectServerConfig(page);
+		expect(out).to.not.contain("<b>");
+		expect(out).to.contain("&lt;b>");
+	});
+
+	it("is off when every link was dropped, and caps the list at 12", () => {
+		expect(configuredBrandSite({nav: [{label: "x", href: "ftp://x"}]})).to.equal(null);
+		expect(configuredBrandSite({nav: "nope"})).to.equal(null);
+		const many = Array.from({length: 20}, (_, i) => ({label: "L" + i, href: "/" + i}));
+		expect(configuredBrandSite({nav: many})?.nav.length).to.equal(12);
 	});
 });

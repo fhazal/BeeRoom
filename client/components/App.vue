@@ -1,4 +1,5 @@
 <template>
+	<BeeSiteHeader v-if="site" :site="site" />
 	<div id="viewport" :class="viewportClasses" role="tablist">
 		<Sidebar v-if="store.state.appLoaded" :overlay="overlay" />
 		<div
@@ -25,6 +26,7 @@ import storage from "../js/localStorage";
 import isIgnoredKeybind from "../js/helpers/isIgnoredKeybind";
 
 import Sidebar from "./Sidebar.vue";
+import BeeSiteHeader from "./BeeSiteHeader.vue";
 import ImageViewer from "./ImageViewer.vue";
 import ContextMenu from "./ContextMenu.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
@@ -39,8 +41,10 @@ import {
 	Ref,
 	InjectionKey,
 } from "vue";
+import {useRoute} from "vue-router";
 import {useStore} from "../js/store";
 import {useBeeTheme} from "../js/helpers/beeTheme";
+import {brandSite} from "../js/helpers/brand";
 import type {DebouncedFunc} from "lodash";
 
 export const imageViewerKey = Symbol() as InjectionKey<Ref<typeof ImageViewer | null>>;
@@ -51,6 +55,7 @@ export default defineComponent({
 	name: "App",
 	components: {
 		Sidebar,
+		BeeSiteHeader,
 		ImageViewer,
 		ContextMenu,
 		ConfirmDialog,
@@ -58,7 +63,10 @@ export default defineComponent({
 	},
 	setup() {
 		const store = useStore();
+		const route = useRoute();
 		const isBee = useBeeTheme();
+		// A brand's site header (config brand.nav): null for every other deployment
+		const site = brandSite();
 		const overlay = ref(null);
 		const loungeWindow = ref(null);
 		const imageViewer = ref(null);
@@ -77,6 +85,9 @@ export default defineComponent({
 				"userlist-open": store.state.userlistOpen,
 				// BeeRoom: scope for Bee-only global rules (focus, phone layout)
 				"bee-ui": isBee.value,
+				// site header on, Connect page, nothing joined yet: no empty sidebar
+				"bee-site-connect":
+					!!site && route.name === "Connect" && store.state.networks.length === 0,
 			};
 		});
 
@@ -182,6 +193,7 @@ export default defineComponent({
 		});
 
 		return {
+			site,
 			viewportClasses,
 			escapeKey,
 			toggleSidebar,

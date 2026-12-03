@@ -13,9 +13,77 @@ export function allowedFrameAncestors(): string[] {
 		.filter((o) => /^https?:\/\/[a-z0-9.\-[\]:]+$/i.test(o));
 }
 
+export type BrandSite = {
+	home: string;
+	nav: {label: string; href: string; current: boolean; accent: boolean}[];
+	note: string;
+	foot: {text: string; links: {label: string; href: string}[]};
+};
+
+const shortText = (text: unknown, max: number): string =>
+	typeof text === "string" ? text.trim().slice(0, max) : "";
+
+// A link target that is safe to write into an attribute: http(s), a path or a #anchor.
+const safeHref = (href: unknown): string =>
+	typeof href === "string" && /^(https?:\/\/|\/(?!\/)|#)[^\s"'<>\\]*$/i.test(href.trim())
+		? href.trim()
+		: "";
+
+// The site header some brands show above the chat (config brand.home and brand.nav): the
+// logo's link and the list of links. Items with an unsafe or missing link are dropped,
+// except the one marked current ("you are here"), which needs none. null = no header.
+export function configuredBrandSite(brand: {
+	home?: unknown;
+	nav?: unknown;
+	note?: unknown;
+	footer?: unknown;
+}): BrandSite | null {
+	if (!Array.isArray(brand.nav)) {
+		return null;
+	}
+
+	const nav: BrandSite["nav"] = [];
+
+	for (const item of brand.nav.slice(0, 12) as Record<string, unknown>[]) {
+		const label = shortText(item?.label, 40);
+		const href = safeHref(item?.href);
+		const current = item?.current === true;
+
+		if (label && (href || current)) {
+			nav.push({label, href, current, accent: item.accent === true});
+		}
+	}
+
+	if (!nav.length) {
+		return null;
+	}
+
+	// Small footer of the Connect page: a line of text and a few links
+	const footer = (brand.footer || {}) as {text?: unknown; links?: unknown};
+	const links = (Array.isArray(footer.links) ? footer.links : [])
+		.slice(0, 8)
+		.map((link: {label?: unknown; href?: unknown}) => ({
+			label: shortText(link?.label, 40),
+			href: safeHref(link?.href),
+		}))
+		.filter((link) => link.label && link.href);
+
+	return {
+		home: safeHref(brand.home),
+		nav,
+		note: shortText(brand.note, 200),
+		foot: {text: shortText(footer.text, 100), links},
+	};
+}
+
 // The deployment's own name and logo (config brand), or null for BeeRoom. The
 // logo folder and colour are checked so they can go into paths and attributes.
-export function configuredBrand(): {name: string; logo: string; color: string} | null {
+export function configuredBrand(): {
+	name: string;
+	logo: string;
+	color: string;
+	site: BrandSite | null;
+} | null {
 	const brand = Config.values.brand;
 
 	if (!brand || typeof brand.name !== "string" || !brand.name.trim()) {
@@ -26,7 +94,7 @@ export function configuredBrand(): {name: string; logo: string; color: string} |
 		typeof brand.logo === "string" && /^[a-z0-9-]+$/.test(brand.logo) ? brand.logo : "";
 	const color =
 		typeof brand.color === "string" && /^#[0-9a-f]{3,8}$/i.test(brand.color) ? brand.color : "";
-	return {name: brand.name.trim(), logo, color};
+	return {name: brand.name.trim(), logo, color, site: configuredBrandSite(brand)};
 }
 
 // The push notification icons from the brand's logo folder; empty for BeeRoom, so
@@ -111,6 +179,7 @@ export function injectServerConfig(html: string, scheme = ""): string {
 		parents.length ? ` data-bee-parents="${escapeAttr(parents.join(" "))}"` : "",
 		brand ? ` data-brand="${escapeAttr(brand.name)}"` : "",
 		brand?.logo ? ` data-brand-logo="${brand.logo}"` : "",
+		brand?.site ? ` data-brand-site="${escapeAttr(JSON.stringify(brand.site))}"` : "",
 	].join("");
 
 	return (brand ? applyBrand(html, brand) : html)

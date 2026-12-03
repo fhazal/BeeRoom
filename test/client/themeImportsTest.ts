@@ -33,4 +33,15 @@ describe("theme imports", () => {
 		expect(importedFiles("bee-glass.css")).toContain("bee-night.css");
 		expect(importedFiles("bee-glass.css")).not.toContain("bee-light.css");
 	});
+
+	it("BeeIRCd follows the device: Bee layout plus the light colours, then its own tokens", () => {
+		expect(importedFiles("beeircd.css")).toContain("bee-night.css");
+		expect(importedFiles("beeircd.css")).toContain("bee-light.css");
+
+		// Its light block must come after the import so it wins over bee-light.css
+		const css = fs.readFileSync(path.join(themesDir, "beeircd.css"), "utf8");
+		const lightBlock = css.search(/@media \(prefers-color-scheme: light\) \{\s*:root:root/);
+		expect(lightBlock).to.be.greaterThan(-1);
+		expect(css.lastIndexOf("@import")).to.be.lessThan(lightBlock);
+	});
 });

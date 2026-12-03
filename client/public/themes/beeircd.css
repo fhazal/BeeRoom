@@ -1,0 +1,473 @@
+/* BeeRoom theme "BeeIRCd": the chat as one more page of the BeeIRCd website (beeircd.org).
+   The Bee layout with the website's colours (honey on near-black or paper) and fonts
+   (Inter, Space Grotesk, JetBrains Mono, all in bee-night.css). Follows the device:
+   dark by default, light when the device prefers light.
+   With config brand.nav set (BeeSiteHeader.vue) it also draws the site header on top,
+   and the Connect page as a website page: heading and welcome text left, join card right.
+   Token values are the site's (site/index.html); two differ on purpose: honey TEXT on
+   paper is #8f5b00 (the site's #a86a00 reads 4.0:1 on #f4f4f2), and the filled honey
+   (pill, button, bars) stays the bright #f2b33d in both looks with near-black text. */
+
+/* stylelint-disable no-duplicate-selectors */
+@import "bee-night.css";
+@import "bee-light.css" (prefers-color-scheme: light);
+
+/* ---------- Dark (default) ---------- */
+:root {
+	color-scheme: dark;
+
+	--bee-bg: #0d0d0d;
+	--bee-side: #121212;
+	--bee-panel: #181818;
+	--bee-panel2: #1e1e1d;
+	--bee-line: #2a2a2a;
+	--bee-text: #ecebe6;
+	--bee-muted: #aaa9a3;
+	--bee-dim: #9a9a94;
+
+	/* honey: the fill (pill, button, bars) and the text version */
+	--bee-yellow: #f2b33d;
+	--bee-honey-text: #f2b33d;
+	--bee-on-yellow: #1a1205;
+	--bee-on-honey: #1a1205;
+	--bee-tint: #f2b33d1f;
+	--bee-hover: #ffffff08;
+	--bee-msg: #dcdbd5;
+	--bee-scroll: #2e2e2c;
+	--bee-green: #7fd4a0;
+	--bee-red: #f08a7a;
+	--bee-here: #7fd4a0;
+	--bee-bub: #1e1e1d;
+	--bee-on-own: #1a1205;
+	--bee-on-own-dim: #4a3a12;
+	--bee-focus-halo: #f2b33d59;
+	--bee-rail-hex-unread: #f2b33d;
+	--bee-badge-ink: #1a1205;
+	--bee-rank-owner: #f08a7a;
+	--bee-rank-voice: #7fd4a0;
+	--bee-card-banner: linear-gradient(120deg, #f2b33d, #a86a00);
+
+	/* the site header and the Connect page */
+	--bs-ok: #7fd4a0;
+	--bs-pill-dot: #0a6b3a;
+	--bs-input: #0d0d0d;
+	--bs-card-shadow: 0 24px 60px -30px #000c;
+}
+
+/* ---------- Light: when the device prefers light ---------- */
+@media (prefers-color-scheme: light) {
+	:root:root {
+		color-scheme: light;
+
+		--bee-bg: #f4f4f2;
+		--bee-side: #ebebe8;
+		--bee-panel: #fff;
+		--bee-panel2: #f7f7f5;
+		--bee-line: #d9d9d4;
+		--bee-text: #151515;
+		--bee-muted: #55554f;
+		--bee-dim: #595954;
+
+		/* honey: the fill stays bright, the text version is darker for paper */
+		--bee-yellow: #f2b33d;
+		--bee-honey-text: #8f5b00;
+		--bee-on-yellow: #1a1205;
+		--bee-on-honey: #1a1205;
+		--bee-tint: #f2b33d33;
+		--bee-hover: #0000000a;
+		--bee-msg: #26261f;
+		--bee-bub: #fff;
+		--bee-scroll: #cfcfc9;
+		--bee-shadow: #15151526;
+		--bee-green: #1d7a4f;
+		--bee-red: #b3261e;
+		--bee-here: #1d7a4f;
+		--bee-nick: #2f2f2a;
+		--bee-focus-halo: #8f5b0040;
+		--bee-rail-hex: #e1e1dc;
+		--bee-rail-hex-unread: #8f5b00;
+		--bee-rank-owner: #b3261e;
+		--bee-rank-voice: #166a42;
+		--bee-card-shadow: 0 18px 50px #15151533;
+		--bee-drawer-shadow: -20px 0 50px #15151540;
+		--overlay-bg-color: #15151580;
+
+		/* the site header and the Connect page */
+		--bs-ok: #1d7a4f;
+		--bs-pill-dot: #0a6b3a;
+		--bs-input: #fff;
+		--bs-card-shadow: 0 24px 60px -34px #15151540;
+	}
+}
+
+/* ---------- Fonts ---------- */
+html #connect h1,
+html .bee-site-brand,
+html .bee-site-nav .current,
+html #connect .bee-room-locked {
+	font-family: "Space Grotesk", Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- Active room: yellow left bar, straight corners ---------- */
+html #sidebar.bee-shell .bee-ch {
+	margin: 1px 0;
+	padding-left: 16px;
+	border-radius: 0;
+}
+
+html #sidebar.bee-shell .bee-ch.on {
+	background: var(--bee-tint);
+	box-shadow: inset 3px 0 0 var(--bee-yellow);
+}
+
+html #sidebar.bee-shell .bee-ch.on::before { display: none; }
+
+html #sidebar .channel-list-item.active {
+	border-left: 3px solid var(--bee-yellow);
+	border-radius: 0;
+	background: var(--bee-tint);
+	color: var(--bee-text);
+}
+
+/* ---------- Site header (BeeSiteHeader.vue) ---------- */
+html[data-brand-site] .bee-site-header {
+	position: relative;
+	z-index: 30;
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 28px;
+	background: var(--bee-bg);
+	border-bottom: 1px solid var(--bee-line);
+	color: var(--bee-muted);
+}
+
+html .bee-site-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--bee-text);
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 1;
+	letter-spacing: -0.01em;
+	text-decoration: none;
+}
+
+html .bee-site-brand img {
+	display: block;
+	height: 40px;
+	width: auto;
+}
+
+html .bee-site-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 22px;
+	font: 400 15px/1.3 Inter, "Segoe UI", system-ui, sans-serif;
+	color: var(--bee-muted);
+}
+
+html .bee-site-nav a,
+html .bee-site-nav span {
+	color: var(--bee-muted);
+	text-decoration: none;
+}
+
+html .bee-site-nav a:hover {
+	color: var(--bee-text);
+	text-decoration: none;
+}
+
+html .bee-site-nav .accent {
+	color: var(--bee-honey-text);
+	font-weight: 600;
+}
+
+/* "you are here": the filled honey pill */
+html .bee-site-nav .current {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 3px 11px;
+	margin-block: -4px;
+	border-radius: 10px;
+	background: var(--bee-yellow);
+	color: var(--bee-on-yellow);
+	font-weight: 600;
+	font-size: 15px;
+}
+
+html .bee-site-nav a.current:hover {
+	color: var(--bee-on-yellow);
+	filter: brightness(1.06);
+}
+
+html .bee-site-dot {
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--bs-pill-dot);
+}
+
+/* a ::before dot on the linked pill too, so a Chat link and a plain Chat label match */
+html .bee-site-nav a.current::before {
+	content: "";
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--bs-pill-dot);
+}
+
+html .bee-site-burger { display: none; }
+
+html .bee-site-header :focus-visible {
+	outline: 2px solid var(--bee-focus);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+/* In the chat: slimmer, so the room keeps its height */
+html .bee-site-header.slim { padding: 7px 18px; }
+html .bee-site-header.slim .bee-site-brand img { height: 26px; }
+html .bee-site-header.slim .bee-site-nav { font-size: 14px; }
+
+html .bee-site-header.slim .bee-site-nav .current {
+	font-size: 14px;
+	padding: 2px 10px;
+}
+
+/* ---------- Connect page as a website page ---------- */
+html #viewport.bee-site-connect #sidebar,
+html #viewport.bee-site-connect #sidebar-overlay { display: none; }
+
+html #connect:has(.bee-site) {
+	border-radius: 0;
+	box-shadow: none;
+}
+
+html #connect .bee-room-lock { color: var(--bee-honey-text); }
+
+html #connect .bee-site-foot { flex: none; }
+
+html #connect:has(.bee-site) > .header { display: none; }
+
+html #connect .container.bee-site {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+	gap: 56px;
+	align-items: center;
+	align-content: center;
+	flex: 1 0 auto;
+	width: 100%;
+	max-width: 1120px;
+	margin: 0 auto;
+	padding: 40px 28px;
+}
+
+html #connect .bee-site-intro { min-width: 0; }
+
+html #connect .bee-site-intro h1.title {
+	margin: 0 0 20px;
+	font-weight: 700;
+	font-size: clamp(34px, 5vw, 54px);
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+	color: var(--bee-text);
+}
+
+html #connect .bee-site-intro h1.title b {
+	color: var(--bee-honey-text);
+	font-weight: 700;
+}
+
+html #connect .bee-site-text {
+	margin: 0 0 14px;
+	max-width: 32em;
+	font-size: 18px;
+	line-height: 1.55;
+	color: var(--bee-muted);
+}
+
+html #connect .bee-site-rules {
+	margin: 0;
+	font-size: 13px;
+	color: var(--bee-dim);
+}
+
+html #connect .bee-join {
+	min-width: 0;
+	padding: 22px;
+	background: var(--bee-panel);
+	border: 1px solid var(--bee-line);
+	border-radius: 14px;
+	box-shadow: var(--bs-card-shadow);
+}
+
+html #connect .bee-join .connect-row { flex-direction: column; }
+html #connect .bee-join label:empty { display: none; }
+
+html #connect .bee-join label {
+	width: auto;
+	margin: 0 0 4px;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--bee-muted);
+}
+
+html #connect .bee-join .tls {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 2px 0 8px;
+	font-size: 14px;
+	color: var(--bee-text);
+}
+
+html #connect .bee-join .tls input { margin: 0; }
+
+html #connect .bee-join .input,
+html #connect .bee-join .bee-room-locked {
+	height: 42px;
+	margin: 0 0 12px;
+	padding: 0 12px;
+	border-radius: 9px;
+	background: var(--bs-input);
+	border: 1px solid var(--bee-line);
+	color: var(--bee-text);
+	font-size: 15px;
+}
+
+html #connect .bee-join .bee-room-locked {
+	padding: 0 12px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--bee-text);
+}
+
+html #connect .bee-join .bee-room-locked span { min-width: 0; }
+
+html #connect .bee-join .btn {
+	height: 44px;
+	margin-top: 4px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--bee-yellow);
+	color: var(--bee-on-yellow);
+	font: 600 15px/1 Inter, "Segoe UI", system-ui, sans-serif;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+html #connect .bee-join .btn:hover,
+html #connect .bee-join .btn:focus {
+	background: var(--bee-yellow);
+	filter: brightness(1.07);
+}
+
+html #connect .bee-site-note {
+	margin: 12px 0 0;
+	font-size: 12px;
+	color: var(--bee-dim);
+}
+
+html #connect .bee-site-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	flex-wrap: wrap;
+	padding: 12px 28px;
+	border-top: 1px solid var(--bee-line);
+	font-size: 12px;
+	color: var(--bee-dim);
+}
+
+html #connect .bee-site-foot nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+}
+html #connect .bee-site-foot a { color: var(--bee-muted); }
+html #connect .bee-site-foot a:hover { color: var(--bee-text); }
+
+/* ---------- Phones: logo and a menu button ---------- */
+@media (max-width: 760px) {
+	html[data-brand-site] .bee-site-header,
+	html[data-brand-site] .bee-site-header.slim { padding: 8px 14px; }
+
+	html .bee-site-brand img,
+	html .bee-site-header.slim .bee-site-brand img { height: 28px; }
+
+	html .bee-site-burger {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 1px solid var(--bee-line);
+		border-radius: 10px;
+		background: var(--bee-panel);
+		color: var(--bee-text);
+		cursor: pointer;
+	}
+
+	html .bee-site-header.open .bee-site-burger { border-color: var(--bee-yellow); }
+
+	html .bee-site-nav {
+		display: none;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+		padding: 6px 14px 12px;
+		background: var(--bee-panel);
+		border-bottom: 1px solid var(--bee-line);
+		box-shadow: var(--bs-card-shadow);
+		font-size: 16px;
+	}
+
+	html .bee-site-header.open .bee-site-nav { display: flex; }
+
+	html .bee-site-nav a,
+	html .bee-site-nav span,
+	html .bee-site-header.slim .bee-site-nav .current {
+		padding: 12px 4px;
+		margin: 0;
+		border-bottom: 1px solid var(--bee-line);
+		font-size: 16px;
+	}
+
+	html .bee-site-nav .current {
+		margin-block: 6px;
+		padding: 12px;
+		border: 0;
+		border-radius: 10px;
+	}
+
+	html #connect .container.bee-site {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+		align-content: start;
+		padding: 28px 16px 24px;
+	}
+
+	html #connect .bee-site-text { font-size: 16px; }
+	html #connect .bee-join { padding: 18px; }
+	html #connect .bee-site-foot { padding: 12px 16px; }
+}
+
+/* Site header already shows the logo: no second logo in the sidebar */
+html[data-brand-site] #sidebar .bee-brand {
+	display: none;
+}

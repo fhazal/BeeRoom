@@ -1,12 +1,12 @@
 // BeeRoom "Hive Talk" helpers. The Bee themes (bee, bee-day, bee-night, bee-glass, bajubesi,
-// skinhead) get grouped messages, hex avatars, rank tags and a welcome card; every other
+// beeircd, skinhead) get grouped messages, hex avatars, rank tags and a welcome card; every other
 // theme keeps The Lounge's classic layout (nothing extra is rendered).
 import {computed} from "vue";
 import {useStore} from "../store";
 import colorClass from "./colorClass";
 
 export const isBeeThemeName = (name?: string) =>
-	!!name && /^(bee(-|$)|bajubesi$|skinhead$)/.test(name);
+	!!name && /^(bee(-|$)|bajubesi$|beeircd$|skinhead$)/.test(name);
 
 export const useBeeTheme = () => {
 	const store = useStore();

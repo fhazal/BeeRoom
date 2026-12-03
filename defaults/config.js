@@ -99,7 +99,9 @@ module.exports = {
 	// example, the value for Morning would be `morning`, and the value for
 	// Solarized would be `thelounge-theme-solarized`.
 	//
-	// BeeRoom ships `bee` (default) and `mocha` (Catppuccin Mocha).
+	// BeeRoom ships `bee` (default) and `mocha` (Catppuccin Mocha), plus `beeircd`
+	// (the BeeIRCd website look, follows the device) and the `bajubesi` and
+	// `skinhead` themes made for those sites.
 	theme: "bee",
 
 	// ### `prefetch`
@@ -327,6 +329,45 @@ module.exports = {
 	//     name: "SkinRoom",
 	//     logo: "skinroom",
 	//     color: "#C4161C",
+	// },
+	//
+	// A brand can also show its own website's header above the chat, so the
+	// chat looks like one more page of that site (made for the `beeircd`
+	// theme; other themes show it plain). It appears only when `nav` is set,
+	// so brands without it are unchanged:
+	//
+	// - `home`: where the logo links to (`https://...`, `/path` or `#anchor`).
+	//   The logo is `logo.svg` in the brand's logo folder.
+	// - `nav`: the links, in order. `{label, href}`; `current: true` marks
+	//   "you are here" (filled, needs no `href`); `accent: true` colours a
+	//   call-to-action such as Download. Links open in the same tab. On a
+	//   phone the header shrinks to the logo and a menu button.
+	// - `note`: one small line under the Join button of the guest page.
+	// - `footer`: `{text, links: [{label, href}]}`, a small footer on the
+	//   guest (Connect) page only.
+	//
+	// brand: {
+	//     name: "BeeIRCd Chat",
+	//     logo: "beeircd",
+	//     color: "#F2B33D",
+	//     home: "https://beeircd.org/",
+	//     nav: [
+	//         {label: "What's new", href: "https://beeircd.org/#new"},
+	//         {label: "Services", href: "https://beeircd.org/#services"},
+	//         {label: "Status", href: "https://beeircd.org/#status"},
+	//         {label: "Docs", href: "https://beeircd.org/docs/"},
+	//         {label: "Chat", current: true},
+	//         {label: "Download", href: "https://beeircd.org/#get", accent: true},
+	//     ],
+	//     note: "Runs on BeeRoom, the web chat that comes with BeeIRCd.",
+	//     footer: {
+	//         text: "© BajuBesi Labs",
+	//         links: [
+	//             {label: "beeircd.org", href: "https://beeircd.org/"},
+	//             {label: "GitHub", href: "https://github.com/fhazal/BeeIRCd"},
+	//             {label: "Docs", href: "https://beeircd.org/docs/"},
+	//         ],
+	//     },
 	// },
 	brand: null,
 
