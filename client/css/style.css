@@ -598,6 +598,14 @@ p {
 #app {
 	height: 100%;
 	width: 100%;
+
+	/* iPhone home-screen app: the page is drawn under the status bar and the
+	   swipe bar (black-translucent + viewport-fit=cover), so keep the app in the
+	   safe area. All insets are 0 on desktops and most browsers. */
+	box-sizing: border-box;
+	padding:
+		env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+		env(safe-area-inset-left);
 }
 
 #viewport {
@@ -2685,6 +2693,11 @@ part/quit messages where we don't load previews (adds a blank line otherwise) */
 	.textcomplete-menu,
 	.messages .msg {
 		font-size: 15px;
+	}
+
+	/* the phone sidebar below measures its height against this, not the page */
+	#viewport {
+		position: relative;
 	}
 
 	#sidebar {
