@@ -100,6 +100,7 @@ export default async function (
 		.use(addSecurityHeaders)
 		.get("/", indexRequest)
 		.get("/service-worker.js", forceNoCacheRequest)
+		.get("/sw-webpush.js", forceNoCacheRequest)
 		.get("/thelounge.webmanifest", manifestRequest)
 		.use(express.static(Utils.getFileFromRelativeToRoot("public"), staticOptions))
 		.use("/storage/", express.static(Config.getStoragePath(), staticOptions));

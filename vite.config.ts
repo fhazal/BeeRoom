@@ -48,7 +48,12 @@ function serviceWorkerPlugin(mode: string): Plugin {
 			const hash = mode === "production" ? getVersionCacheBust() : "dev";
 			fs.writeFileSync(
 				path.resolve(__dirname, "public/service-worker.js"),
-				sw.replace("__HASH__", hash)
+				sw.replace(/__HASH__/g, hash)
+			);
+			// BeeRoom: the push helpers the service worker loads with importScripts()
+			fs.copyFileSync(
+				path.resolve(__dirname, "client/sw-webpush.js"),
+				path.resolve(__dirname, "public/sw-webpush.js")
 			);
 		},
 	};
