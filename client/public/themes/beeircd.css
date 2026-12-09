@@ -579,3 +579,10 @@ html #connect .bee-site-foot a:hover { color: var(--bee-text); }
 html[data-brand-site] #sidebar .bee-brand {
 	display: none;
 }
+
+/* Phones: the sidebar is height 100% of the page, but the site header pushes
+   it down, so its footer (you, Settings, Help) was cut off below the screen.
+   Measure it against the area under the header instead. */
+@media (max-width: 768px) {
+	html[data-brand-site] #viewport { position: relative; }
+}
