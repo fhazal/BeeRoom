@@ -26,12 +26,24 @@ socket.on("connect", function () {
 	updateLoadingMessage();
 });
 
+// Public mode never reconnects, so a phone that slept (iOS pauses a home-screen
+// app as soon as you leave it) would come back to a dead copy of the chat where
+// nothing works. Start a fresh session instead.
+let lostInPublic = false;
+
+document.addEventListener("visibilitychange", () => {
+	if (document.visibilityState === "visible" && lostInPublic && !socket.connected) {
+		location.reload();
+	}
+});
+
 function handleDisconnect(data) {
 	const message = String(data.message || data);
 
 	store.commit("isConnected", false);
 
 	if (!socket.io.reconnection()) {
+		lostInPublic = true;
 		store.commit(
 			"currentUserVisibleError",
 			`Disconnected from the server (${message}), ${
