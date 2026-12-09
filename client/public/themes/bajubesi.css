@@ -780,6 +780,9 @@ html #connect { background: radial-gradient(700px 320px at 0 0, var(--bee-tint),
 
 /* ---------- phone tabs: ROOMS / CHAT / PEOPLE under the composer ---------- */
 @media (max-width: 768px) {
+	/* the tab bar below already keeps clear of the iPhone swipe bar */
+	html #app { padding-bottom: 0; }
+
 	html .bee-tabs {
 		position: relative;
 		z-index: 11;
