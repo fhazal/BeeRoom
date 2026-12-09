@@ -17,7 +17,11 @@
 				/>
 			</div>
 			<p v-if="on" class="bee-push-ok">
-				<span aria-hidden="true">●</span> On for {{ network.bee?.account }} on this phone
+				<span aria-hidden="true">●</span>
+				<template v-if="network.bee?.account">
+					On for {{ network.bee.account }} on this phone
+				</template>
+				<template v-else>On for this phone · sign in to change it</template>
 			</p>
 			<p v-if="view.blocker === 'ios'" class="bee-push-note">
 				<b>iPhone:</b> tap <b>Share › Add to Home Screen</b>, open {{ appName }} from there,
