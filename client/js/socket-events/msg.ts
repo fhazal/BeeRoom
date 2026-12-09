@@ -6,6 +6,7 @@ import {ClientChan, NetChan, ClientMessage} from "../types";
 import {SharedMsg, MessageType} from "../../../shared/types/msg";
 import {ChanType} from "../../../shared/types/chan";
 import {brandImg} from "../helpers/brand";
+import {beeWebPushOnHighlight} from "../beeWebPush";
 import popSrc from "../../audio/pop.wav?url";
 
 let pop;
@@ -74,6 +75,11 @@ socket.on("msg", function (data) {
 		channel.firstUnread = data.msg.id;
 	} else {
 		notifyMessage(data.chan, channel, store.state.activeChannel, data.msg);
+
+		// BeeRoom: the first highlight may offer phone notifications (once ever)
+		if (data.msg.highlight && !channel.muted) {
+			void beeWebPushOnHighlight(receivingChannel.network);
+		}
 	}
 
 	let messageLimit = 0;

@@ -1,6 +1,8 @@
 <template>
 	<div>
-		<template v-if="!store.state.serverConfiguration?.public">
+		<!-- BeeRoom: phone notifications through the IRC server (draft/webpush) -->
+		<BeeWebPushCard v-if="pushNetwork" :network="pushNetwork" />
+		<template v-else-if="!store.state.serverConfiguration?.public">
 			<h2>Push Notifications</h2>
 			<div>
 				<button
@@ -32,7 +34,7 @@
 			</div>
 		</template>
 
-		<h2>Browser Notifications</h2>
+		<h2>{{ pushNetwork ? `While ${appName} is open` : "Browser Notifications" }}</h2>
 		<div>
 			<label class="opt">
 				<input
@@ -145,11 +147,20 @@ your nickname or expressions defined in custom highlights."
 import {computed, defineComponent} from "vue";
 import {useStore} from "../../js/store";
 import webpush from "../../js/webpush";
+import {beeWebPushNetwork} from "../../js/beeWebPush";
+import {useBeeShell} from "../../js/helpers/useBeeShell";
+import {brandName} from "../../js/helpers/brand";
+import BeeWebPushCard from "./BeeWebPushCard.vue";
 
 export default defineComponent({
 	name: "NotificationSettings",
+	components: {BeeWebPushCard},
 	setup() {
 		const store = useStore();
+		const {shownNetwork} = useBeeShell();
+		const appName = brandName() || "BeeRoom";
+		// a network that offers phone notifications gets the new card
+		const pushNetwork = computed(() => beeWebPushNetwork(shownNetwork.value));
 
 		const isIOS = computed(
 			() =>
@@ -178,6 +189,8 @@ export default defineComponent({
 		};
 
 		return {
+			appName,
+			pushNetwork,
 			isIOS,
 			store,
 			playNotification,

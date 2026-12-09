@@ -13,6 +13,7 @@
 		<ImageViewer ref="imageViewer" />
 		<ContextMenu ref="contextMenu" />
 		<ConfirmDialog ref="confirmDialog" />
+		<BeePushHint />
 		<div id="upload-overlay"></div>
 	</div>
 </template>
@@ -31,6 +32,7 @@ import ImageViewer from "./ImageViewer.vue";
 import ContextMenu from "./ContextMenu.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
 import Mentions from "./Mentions.vue";
+import BeePushHint from "./BeePushHint.vue";
 import {
 	computed,
 	provide,
@@ -60,6 +62,7 @@ export default defineComponent({
 		ContextMenu,
 		ConfirmDialog,
 		Mentions,
+		BeePushHint,
 	},
 	setup() {
 		const store = useStore();
