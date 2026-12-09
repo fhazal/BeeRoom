@@ -172,7 +172,7 @@ export const beeWebPushErrorText = (code: string | undefined, text?: string) => 
 		case "TIMEOUT":
 			return "The server did not answer. Try again.";
 		case "DISCONNECTED":
-			return "The chat lost its connection. Wait until it is back (or reload), then try again.";
+			return "The chat lost its connection. Reload the page, then try again.";
 		case "UNSUPPORTED":
 			return "Not connected to a server with phone notifications.";
 		case "BUSY":
