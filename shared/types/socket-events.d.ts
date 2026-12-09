@@ -8,6 +8,7 @@ import {SharedConfiguration, LockedSharedConfiguration} from "./config";
 import {SearchResponse, SearchQuery} from "./storage";
 import {BeeWhoisData} from "./beeWhois";
 import {BeeTypingState} from "../beeTags";
+import {BeeWebPushResult, BeeWebPushSettingKey} from "./beeWebPush";
 
 type Session = {
 	current: boolean;
@@ -93,6 +94,7 @@ interface ServerToClientEvents {
 	"bee:typing": EventHandler<{chan: number; nick: string; state: BeeTypingState}>;
 	"bee:netinfo": EventHandler<{network: string; info: SharedBeeNetInfo}>;
 	"bee:modes": EventHandler<{chan: number; modes: string}>;
+	"webpush:result": EventHandler<BeeWebPushResult>;
 	msg: EventHandler<{msg: SharedMsg; chan: number; highlight?: number; unread?: number}>;
 
 	init: EventHandler<{active: number; networks: SharedNetwork[]; token?: string}>;
@@ -177,6 +179,11 @@ interface ClientToServerEvents {
 	"msg:react": EventHandler<{target: number; msgid: string; emoji: string}>;
 	"bee:whois": EventHandler<{target: number; nick: string}>;
 	"bee:typing": EventHandler<{target: number; state: BeeTypingState}>;
+
+	"webpush:register": EventHandler<{network: string; subscription: PushSubscriptionJSON}>;
+	"webpush:unregister": EventHandler<{network: string; endpoint: string}>;
+	"webpush:list": EventHandler<{network: string}>;
+	"webpush:set": EventHandler<{network: string; key?: BeeWebPushSettingKey; on?: boolean}>;
 
 	"network:get": (uuid: string) => void;
 	// TODO typing

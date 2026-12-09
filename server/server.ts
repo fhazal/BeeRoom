@@ -32,6 +32,7 @@ themes.loadLocalThemes();
 
 import packages from "./plugins/packages/index";
 import {NetworkWithIrcFramework} from "./models/network";
+import type {BeeWebPushResult} from "../shared/types/beeWebPush";
 import Utils from "./command-line/utils";
 import type {
 	ClientToServerEvents,
@@ -99,6 +100,7 @@ export default async function (
 		.use(addSecurityHeaders)
 		.get("/", indexRequest)
 		.get("/service-worker.js", forceNoCacheRequest)
+		.get("/sw-webpush.js", forceNoCacheRequest)
 		.get("/thelounge.webmanifest", manifestRequest)
 		.use(express.static(Utils.getFileFromRelativeToRoot("public"), staticOptions))
 		.use("/storage/", express.static(Config.getStoragePath(), staticOptions));
@@ -518,6 +520,18 @@ function initializeClient(
 			client.beeTyping(data);
 		}
 	});
+
+	// BeeRoom: phone notifications through the IRC server (draft/webpush), in
+	// public and private mode; the answer goes back to this tab only
+	const beeWebPushReply = (result: BeeWebPushResult) => socket.emit("webpush:result", result);
+
+	for (const op of ["register", "unregister", "list", "set"] as const) {
+		socket.on(`webpush:${op}`, (data: unknown) => {
+			if (_.isPlainObject(data)) {
+				client.beeWebPush(op, data, beeWebPushReply);
+			}
+		});
+	}
 
 	socket.on("more", (data) => {
 		if (_.isPlainObject(data)) {

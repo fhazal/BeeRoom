@@ -67,6 +67,7 @@ describe("BeeRoom network info", function () {
 			lag: null,
 			account: null,
 			modes: "",
+			webpush: null,
 		});
 	});
 });

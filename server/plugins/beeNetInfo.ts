@@ -3,6 +3,7 @@
 // Kept per network in memory only; nothing is stored or logged.
 import type Network from "../models/network";
 import type {SharedBeeNetInfo} from "../../shared/types/network";
+import {beeWebPushVapid} from "./beeWebPush";
 
 type BeeNetState = {
 	lag: number | null;
@@ -74,5 +75,6 @@ export const getBeeNetInfo = (network: Network): SharedBeeNetInfo => {
 		lag: state.lag,
 		account: state.account,
 		modes: [...state.modes].sort().join(""),
+		webpush: beeWebPushVapid(network),
 	};
 };

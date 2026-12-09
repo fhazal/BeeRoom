@@ -7,6 +7,11 @@ export default <IrcEventHandler>function (irc, network) {
 	const client = this;
 
 	irc.on("unknown command", function (command) {
+		// BeeRoom: answers to our own WEBPUSH commands (see beeWebPush.ts)
+		if (String(command.command).toUpperCase() === "WEBPUSH") {
+			return;
+		}
+
 		let target = network.getLobby();
 
 		// Do not display users own name

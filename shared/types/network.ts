@@ -35,6 +35,8 @@ export type SharedBeeNetInfo = {
 	lag: number | null; // milliseconds, from our last PING
 	account: string | null; // services account we are identified to
 	modes: string; // our user modes, like "iwx"
+	// the server's VAPID key when it offers phone notifications (draft/webpush)
+	webpush?: string | null;
 };
 
 export type SharedNetwork = {
