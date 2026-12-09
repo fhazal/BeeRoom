@@ -7,7 +7,7 @@ import {nextTick, reactive} from "vue";
 import socket from "./socket";
 import {store} from "./store";
 import storage from "./localStorage";
-import {switchToChannel} from "./router";
+import {navigate, switchToChannel} from "./router";
 import {brandImg} from "./helpers/brand";
 import {
 	beeB64UrlToBytes,
@@ -386,7 +386,7 @@ export async function beeWebPushSignIn(network: ClientNetwork) {
 		lobby.pendingMessage = "/msg NickServ IDENTIFY ";
 	}
 
-	switchToChannel(lobby);
+	await navigate("RoutedChat", {id: lobby.id});
 	await nextTick();
 
 	const input = document.getElementById("input") as HTMLTextAreaElement | null;
