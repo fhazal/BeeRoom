@@ -107,11 +107,35 @@ socket.on("webpush:result", (result) => {
 	request.resolve(result);
 });
 
+// The connection to BeeRoom dropped: nothing still open will be answered
+socket.on("disconnect", () => {
+	for (const p of pending.splice(0)) {
+		clearTimeout(p.timer);
+		p.resolve({
+			network: p.network,
+			op: p.op,
+			ok: false,
+			error: {code: "DISCONNECTED", text: ""},
+		});
+	}
+});
+
 const request = (
 	op: BeeWebPushOp,
 	data: {network: string} & Record<string, unknown>
 ): Promise<BeeWebPushResult> =>
 	new Promise((resolve) => {
+		// socket.io would hold it until a reconnect, when this session may be gone
+		if (!socket.connected) {
+			resolve({
+				network: data.network,
+				op,
+				ok: false,
+				error: {code: "DISCONNECTED", text: ""},
+			});
+			return;
+		}
+
 		const entry: Pending = {
 			network: data.network,
 			op,

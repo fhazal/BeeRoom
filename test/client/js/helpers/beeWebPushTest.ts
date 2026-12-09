@@ -128,6 +128,7 @@ describe("phone notifications: Settings card states", () => {
 
 		expect(beeWebPushErrorText("MAX_REGISTRATIONS")).to.contain("Remove one");
 		expect(beeWebPushErrorText("ACCOUNT_REQUIRED")).to.equal("Sign in to your nick first.");
+		expect(beeWebPushErrorText("DISCONNECTED")).to.contain("lost its connection");
 		expect(beeWebPushErrorText("WHATEVER", "Server text")).to.equal("Server text");
 	});
 

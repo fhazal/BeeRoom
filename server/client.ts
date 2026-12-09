@@ -699,7 +699,15 @@ class Client {
 
 		const network = _.find(this.networks, {uuid: req.network});
 
+		// A tab that slept through a reconnect still shows networks this
+		// session no longer has: say so at once instead of leaving it waiting
 		if (!network) {
+			reply({
+				network: req.network,
+				op,
+				ok: false,
+				error: {code: "DISCONNECTED", text: "Not connected"},
+			});
 			return;
 		}
 

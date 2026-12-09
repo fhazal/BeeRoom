@@ -214,13 +214,16 @@ describe("BeeRoom phone notifications (draft/webpush)", function () {
 			"INVALID_PARAMS",
 			"INVALID_PARAMS",
 			"INVALID_PARAMS",
+			// a tab that slept through a reconnect gets told at once, not left waiting
+			"DISCONNECTED",
 		]);
+		expect(results[3]).to.include({network: "other", op: "list", ok: false});
 		expect(irc.sent).to.deep.equal([]);
 
 		beeWebPush.call(client, "set", {network: "n1", key: "private", on: false}, reply);
 		expect(irc.sent).to.deep.equal([["WEBPUSH", "SET", "private", "off"]]);
 		irc.emit("unknown command", {command: "WEBPUSH", params: ["SETTINGS", "private=off"]});
-		expect(results[3]).to.deep.equal({
+		expect(results[4]).to.deep.equal({
 			network: "n1",
 			op: "set",
 			ok: true,
