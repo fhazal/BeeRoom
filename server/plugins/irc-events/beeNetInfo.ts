@@ -1,5 +1,6 @@
 import {IrcEventHandler} from "../../client";
 import {applyBeeModes, getBeeNetInfo, getBeeNetState, parseBeePong} from "../beeNetInfo";
+import {beeWebPushVapid} from "../beeWebPush";
 
 // BeeRoom shell: keeps the network header (server, lag) and the "me" footer
 // (identified account, user modes) up to date in the browser.
@@ -64,7 +65,25 @@ export default <IrcEventHandler>function (irc, network) {
 		send();
 	});
 
+	// Phone notifications: the VAPID key comes with ISUPPORT (after "registered")
+	// and the cap can come and go, so send again when the answer changes
+	let webpush: string | null = null;
+
+	const checkWebPush = () => {
+		const now = beeWebPushVapid(network);
+
+		if (now !== webpush) {
+			webpush = now;
+			send();
+		}
+	};
+
+	irc.on("server options", checkWebPush);
+	irc.on("cap ack", checkWebPush);
+	irc.on("cap del", checkWebPush);
+
 	irc.on("socket close", function () {
+		webpush = null;
 		const state = getBeeNetState(network);
 		state.lag = null;
 		state.account = null;

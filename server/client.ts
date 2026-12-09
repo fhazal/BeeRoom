@@ -25,6 +25,13 @@ import {SharedChan, ChanType, ChanState} from "../shared/types/chan";
 import {SharedNetwork} from "../shared/types/network";
 import {isValidMsgid, isAllowedReaction, hasReacted, isTypingState} from "../shared/beeTags";
 import {isQuietWhoisNick, markQuietWhois} from "./plugins/beeWhois";
+import {
+	beeWebPushRequest,
+	isWebPushEndpoint,
+	isWebPushSettingKey,
+	webPushRegisterParams,
+} from "./plugins/beeWebPush";
+import type {BeeWebPushOp, BeeWebPushResult} from "../shared/types/beeWebPush";
 import {ServerToClientEvents} from "../shared/types/socket-events";
 
 const events = [
@@ -56,6 +63,7 @@ const events = [
 	"beeTyping",
 	"beeNetInfo",
 	"beeModes",
+	"beeWebPush",
 ];
 
 type ClientPushSubscription = {
@@ -672,6 +680,76 @@ class Client {
 		}
 
 		irc.tagmsg(chan.name, {"+typing": data.state});
+	}
+
+	// BeeRoom: phone notifications. The browser's request becomes a WEBPUSH
+	// command on that network's IRC connection; reply() gets the parsed answer.
+	beeWebPush(op: BeeWebPushOp, data: unknown, reply: (result: BeeWebPushResult) => void) {
+		const req = (data && typeof data === "object" ? data : {}) as {
+			network?: unknown;
+			subscription?: unknown;
+			endpoint?: unknown;
+			key?: unknown;
+			on?: unknown;
+		};
+
+		if (typeof req.network !== "string") {
+			return;
+		}
+
+		const network = _.find(this.networks, {uuid: req.network});
+
+		if (!network) {
+			return;
+		}
+
+		const answer = (result: Omit<BeeWebPushResult, "network" | "op">) =>
+			reply({network: network.uuid, op, ...result});
+		const invalid = () =>
+			answer({ok: false, error: {code: "INVALID_PARAMS", text: "Invalid request"}});
+
+		let params: string[];
+		let endpoint: string | undefined;
+
+		switch (op) {
+			case "register": {
+				const register = webPushRegisterParams(req.subscription);
+
+				if (!register) {
+					return invalid();
+				}
+
+				endpoint = register[0];
+				params = ["REGISTER", ...register];
+				break;
+			}
+
+			case "unregister":
+				if (!isWebPushEndpoint(req.endpoint)) {
+					return invalid();
+				}
+
+				endpoint = req.endpoint;
+				params = ["UNREGISTER", endpoint];
+				break;
+			case "list":
+				params = ["LIST"];
+				break;
+			case "set":
+				if (req.key === undefined) {
+					params = ["SET"];
+				} else if (isWebPushSettingKey(req.key) && typeof req.on === "boolean") {
+					params = ["SET", req.key, req.on ? "on" : "off"];
+				} else {
+					return invalid();
+				}
+
+				break;
+			default:
+				return;
+		}
+
+		beeWebPushRequest(network, op, params, answer, endpoint);
 	}
 
 	compileCustomHighlights() {

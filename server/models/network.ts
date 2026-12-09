@@ -320,6 +320,7 @@ class Network {
 		this.irc.requestCap([
 			"znc.in/self-message", // Legacy echo-message for ZNC
 			"znc.in/playback", // See http://wiki.znc.in/Playback
+			"draft/webpush", // BeeRoom: phone notifications (see plugins/beeWebPush.ts)
 		]);
 	}
 
